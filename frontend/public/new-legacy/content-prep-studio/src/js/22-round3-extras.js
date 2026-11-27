@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const auditFile=document.getElementById('fileAuditTrail');
   if(auditImportBtn&&auditFile){
     auditImportBtn.addEventListener('click',()=>auditFile.click());
-    auditFile.addEventListener('change',KGImportGuard.fileHandler(async e=>{
+    auditFile.addEventListener('change',KGImportGuard.fileHandler('prep-file-import',async e=>{
       const f=e.target.files&&e.target.files[0];if(!f)return;
       const status=document.getElementById('auditImportStatus');
       try{

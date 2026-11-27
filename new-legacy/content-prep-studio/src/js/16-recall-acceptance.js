@@ -336,7 +336,7 @@ function raBindEvents(){
     await raClearRecords();
   };
   const file=document.getElementById('raFile');
-  if(file)file.onchange=KGImportGuard.fileHandler(async e=>{
+  if(file)file.onchange=KGImportGuard.fileHandler('prep-file-import',async e=>{
     const f=e.target.files?.[0];if(!f)return;
     try{
       const j=JSON.parse(await f.text());

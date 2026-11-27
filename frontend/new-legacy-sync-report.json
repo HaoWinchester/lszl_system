@@ -1,14 +1,38 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.506",
+  "fromVersion": "v9.0-p4.1.507",
   "toVersion": "v9.0-p4.1.507",
   "changes": {
     "added": [],
     "changed": [
-      "VERSION",
-      "src/33-user-center.js"
+      "content-prep-studio/dist/content-prep.html",
+      "content-prep-studio/src/js/16-recall-acceptance.js",
+      "content-prep-studio/src/js/17-question-supplement.js",
+      "content-prep-studio/src/js/20-page-runtime.js",
+      "content-prep-studio/src/js/22-round3-extras.js",
+      "content-prep-studio/src/js/40-events-bootstrap.js",
+      "src/00-import-guard.js",
+      "src/10-graph-editor.js",
+      "src/100-practice-mode.js",
+      "src/119-question-comments.js",
+      "src/20-flashcards-toolbar.js",
+      "src/60-question-bank.js",
+      "src/74-infinite-learning-canvas.js",
+      "src/77-multi-question-workspace.js",
+      "src/practice/history-controller.js",
+      "styles/canvas-interaction-fixes.css",
+      "styles/graph-user-preferences.css",
+      "styles/infinite-learning-canvas.css",
+      "styles/main.css",
+      "styles/unified-canvas-runtime.css",
+      "tests/import-guards.test.js",
+      "tests/multi-question-card-polish.test.js",
+      "tests/question-catalog-learning-integration.test.js",
+      "tests/v90-p403-published-paper-learning-pages.test.js"
     ],
-    "removed": []
+    "removed": [
+      "src/72-question-training-page.js"
+    ]
   },
   "incompatible": []
 }

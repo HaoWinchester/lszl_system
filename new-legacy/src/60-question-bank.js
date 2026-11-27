@@ -18,7 +18,6 @@ function qbCurrentUsername(){
   }catch(e){}
   return '';
 }
-function qbIsLoggedIn(){return !!qbCurrentUsername()}
 function qbScopeKey(){const username=qbCurrentUsername();return username?('user__'+encodeURIComponent(username)):'public'}
 function qbEnsureScopeState(){
   const scope=qbScopeKey();
@@ -174,13 +173,6 @@ function qbSelectPublishedPaper(paperId,index=0,options={}){
   try{window.dispatchEvent(new CustomEvent('kg:published-paper-selection-changed',{detail:{paperId:paper.id,releaseId:paper.releaseId,index:qBankState.currentPaperIndex,context}}))}catch(e){}
   return paper;
 }
-function qbEnsurePublishedPaperSelection(options={}){
-  const papers=qbPublishedPapers();
-  const current=qbCurrentPaper();
-  if(current)return current;
-  if(!papers.length)return null;
-  return qbSelectPublishedPaper(papers[0].id,0,options);
-}
 function qbSaveCurrentPaper(){return true}
 function qbPaperCurrentRef(){
   const paper=qbCurrentPaper();
@@ -330,7 +322,6 @@ function qbNext(delta){
   qBankState.currentQuestionIndex=nextIndex;
   qBankState.selectedBankId=bank.id;qBankState.selectedQuestionId=nextQuestion.id;qbSaveCurrent();qbApplyCurrentQuestion(true);renderQuestionTrainer();renderQuestionBankManager();showStatus(`第 ${nextPosition+1} / ${active.length} 题`);
 }
-function openQuestionBankManager(){qbLoadBanks();renderQuestionBankManager();$('questionBankModal')?.classList.add('show')}
 function closeQuestionBankManager(){$('questionBankModal')?.classList.remove('show')}
 function renderQuestionBankManager(){
   const banks=qbLoadBanks(),bank=qbSelectedBank(),active=qbActiveQuestions(bank),q=qbSelectedQuestion();
@@ -363,7 +354,6 @@ function bindQuestionBankManager(){
   if(paperSelect)paperSelect.onchange=()=>renderPaperControls();
 }
 
-
 function qbStartPaper(identifier){
   if(!authRequire('登录后才能开始综合试卷训练。'))return;
   qbLoadPapers();
@@ -383,33 +373,6 @@ function qbStartPaper(identifier){
   window.KGLearningProgress?.activate?.({paperId:paper.id,releaseId:paper.releaseId,questionId:first.question?.id||first.ref?.questionId,bankId:first.bank?.id||first.ref?.bankId,mode:'single_deep_study'},{clearTransient:true});
   renderQuestionTrainer();
   showStatus(`已开始试卷：${paper.name}${paper.availability==='superseded'?'（历史发布版本）':''}`);
-}
-function qbOpenPaperQuestion(paperId,questionId,bankId='',releaseId=''){
-  if(!authRequire('登录后才能打开试卷中的题目。','useTraining'))return false;
-  qbLoadPapers();
-  const paper=qbPublishedPapers().find(item=>String(item.id)===String(paperId||'')&&(!releaseId||String(item.releaseId)===String(releaseId)));
-  if(!paper){showStatus('没有找到已发布试卷。');return false}
-  const index=(paper.questions||[]).findIndex(ref=>
-    String(ref.questionId)===String(questionId||'')&&(!bankId||String(ref.bankId)===String(bankId))
-  );
-  if(index<0){showStatus('这道题已不在所选发布试卷中。');return false}
-  const ref=paper.questions[index];
-  const found=qbPaperQuestionByRef(ref,paper);
-  if(!found.bank||!found.question){showStatus('试卷引用的题目已不存在，请重新组卷后发布。');return false}
-  const roleApi=window.KGRolePermissions;
-  if(roleApi&&typeof roleApi.canOperateQuestion==='function'&&!roleApi.canOperateQuestion(found.question,found.bank?.id||ref.bankId)){
-    showStatus(roleApi.questionDeniedMessage?.()||'当前角色无权打开这道题。');
-    return false;
-  }
-  qBankState.currentPaperId=paper.id;
-  qBankState.currentReleaseId=paper.releaseId;
-  qBankState.currentPaperIndex=index;
-  qbSaveCurrentPaper();
-  qbApplyPaperContext();
-  qbApplyCurrentQuestion(true);
-  if(typeof renderQuestionTrainer==='function'&&(document.body.classList.contains('question-training-page')||$('questionModal')?.classList.contains('show')))renderQuestionTrainer();
-  showStatus(`${paper.name}：第 ${index+1} / ${paper.questions.length} 题`);
-  return true;
 }
 
 function qbExitPaper(){
@@ -494,14 +457,6 @@ function qKeyPathConfig(){
     answerId,
     ruleText:String(kp.ruleText||'')
   };
-}
-function qIsKeyPathClue(id){
-  const kp=qKeyPathConfig();
-  return !!kp&&kp.clueIds.includes(String(id));
-}
-function qIsKeyPathConcept(id){
-  const kp=qKeyPathConfig();
-  return !!kp&&kp.conceptIds.includes(String(id));
 }
 function qIsKeyPathRule(id){
   const kp=qKeyPathConfig();
@@ -756,19 +711,6 @@ function bindQuestionCaseTabs(){
     });
   });
   qSetCaseTab(qActiveCaseTab);
-}
-function openQuestionTrainer(){
-  if(!document.body.classList.contains('question-training-page')){window.open('practice-mode.html','_blank');return}
-  if(typeof qbLoadBanks==='function')qbLoadBanks();if(typeof qbLoadPapers==='function'){qBankState.papers=null;qbLoadPapers();}if(typeof qbApplyCurrentQuestion==='function')qbApplyCurrentQuestion(false);
-  const m=$('questionModal');
-  if(!m)return;
-  m.classList.add('show');
-  qEnsureReasoningState();
-  if(typeof initQuestionFontSize==='function')initQuestionFontSize();
-  if(typeof ensureQuestionFontScale==='function')ensureQuestionFontScale();
-  bindQuestionCaseTabs();
-  renderQuestionTrainer();
-  qSetCaseTab(qActiveCaseTab||'question');
 }
 function closeQuestionTrainer(){
   qCloseReasoningFloat();

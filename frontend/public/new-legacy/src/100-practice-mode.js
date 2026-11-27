@@ -409,11 +409,6 @@
     dom.revengeRuleTooltip.hidden=!open;
     if(open)global.KGPracticeHelpPopovers?.position(dom.revengeRuleTrigger,dom.revengeRuleTooltip,{preferAbove:true});
   }
-  function activeMistakeRecords(){try{return practiceApi()?.active?.()||[]}catch(error){return []}}
-  function questionFromMistake(record,index){
-    const question=normalizeQuestion(record?.questionSnapshot||{}, {bankId:record?.bankId,questionId:record?.questionId}, index);
-    question.mistakeId=text(record?.id);question.mistakeStatus=text(record?.status);question.sourceReleaseId=text(record?.releaseId);return question;
-  }
   function showToast(message){
     if(!dom.toast)return;
     dom.toast.textContent=text(message);dom.toast.hidden=false;

@@ -63,7 +63,6 @@
   function flow(){return global.KGFlowOrchestrator||null}
   function session(){return flow()?.current?.()||null}
   function cardIdForStep(step){return 'step-'+Math.max(1,Math.min(5,Number(step)||1))}
-  function cardForStep(step){return state.cards.get(cardIdForStep(step))?.element||null}
   function isMobile(){
     return global.KGCanvasViewportController?.isCoarseSmallScreen?.(1100)??false;
   }

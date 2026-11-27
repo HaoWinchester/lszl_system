@@ -622,7 +622,7 @@ function blockLockedToolbarNodes(nodes=[],action='修改'){
   const locked=lockedToolbarNodes(nodes);if(!locked.length)return false;
   showStatus(locked.length>1?`选择中有 ${locked.length} 个已锁定节点，不能${action}；请先解锁。`:`该节点已锁定，不能${action}；请先解锁。`);return true;
 }
-function currentLineColor(){const l=linkById(state.selectedLinkId);return safeColor((l&&l.color)||state.defaults.linkColor||DEFAULTS.linkColor,DEFAULTS.linkColor)} function currentCanvasColor(){const nodes=selectedColorNodes();if(nodes.length){const appearance=window.KGGraphModel&&window.KGGraphModel.appearanceOf?window.KGGraphModel.appearanceOf(nodes[0]):null;return safeColor(appearance&&appearance.fillColor||nodes[0].color,DEFAULTS.nodeColor)}const l=linkById(state.selectedLinkId);if(l)return safeColor(l.color,DEFAULTS.linkColor);return safeColor(state.defaults.nodeFillColor||state.defaults.nodeColor||state.defaults.linkColor||DEFAULTS.nodeColor,DEFAULTS.nodeColor)}
+function currentCanvasColor(){const nodes=selectedColorNodes();if(nodes.length){const appearance=window.KGGraphModel&&window.KGGraphModel.appearanceOf?window.KGGraphModel.appearanceOf(nodes[0]):null;return safeColor(appearance&&appearance.fillColor||nodes[0].color,DEFAULTS.nodeColor)}const l=linkById(state.selectedLinkId);if(l)return safeColor(l.color,DEFAULTS.linkColor);return safeColor(state.defaults.nodeFillColor||state.defaults.nodeColor||state.defaults.linkColor||DEFAULTS.nodeColor,DEFAULTS.nodeColor)}
 function nodeSizeLabel(size){return size==='small'?'小卡':size==='big'?'大卡':'默认尺寸'}
 function applyNodeSize(size){
   size=NODE_SIZES.has(size)?size:'';

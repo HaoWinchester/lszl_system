@@ -61,7 +61,7 @@ test('definite revision rejection permits a fresh preflight and corrected retry'
 });
 test('Prep Studio different file inputs cannot mutate the workspace concurrently',async()=>{
   const inputs=[{disabled:false},{disabled:false}];const c=context({document:{querySelectorAll:()=>inputs}});
-  let calls=0,finish;const handler=c.KGImportGuard.fileHandler(()=>{calls++;return new Promise(resolve=>finish=resolve)});
+  let calls=0,finish;const handler=c.KGImportGuard.fileHandler('prep-file-import',()=>{calls++;return new Promise(resolve=>finish=resolve)});
   const first=handler({target:inputs[0]});const second=handler({target:inputs[1]});assert.equal(calls,1);assert(inputs.every(n=>n.disabled));
   finish();await Promise.all([first,second]);assert(inputs.every(n=>!n.disabled));
 });

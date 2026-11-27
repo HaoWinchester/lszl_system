@@ -13,7 +13,6 @@
 .uc-canvas-surface[data-canvas-pattern="solid"]{background-image:none!important}
 .uc-canvas-surface[data-canvas-theme="dark"]{color-scheme:dark}
 .uc-canvas-surface[data-canvas-theme="dark"] :is(.canvas-zoom-dock,.lp-canvas-zoom-dock,.uc-minimap-dock){--uc-control-bg:rgba(25,30,38,.94);--uc-control-border:rgba(226,232,240,.18);--uc-control-ink:#e2e8f0}
-.uc-canvas-surface>.qt-canvas-background{opacity:0!important}
 .uc-fullscreen-button svg,.uc-canvas-settings-button svg,.uc-minimap-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .uc-fullscreen-button,.uc-canvas-settings-button{display:inline-grid!important;place-items:center!important}
 .uc-minimap-dock{position:absolute;right:16px;bottom:16px;z-index:42;display:flex;align-items:flex-end;gap:7px;pointer-events:auto}

@@ -9,7 +9,6 @@ const ROOT = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const bankSource = read('src/60-question-bank.js');
 const repositorySource = read('src/61-question-repository.js');
-const trainingSource = read('src/72-question-training-page.js');
 const workspaceSource = read('src/77-multi-question-workspace.js');
 const recallSource = read('src/86-knowledge-recall.js');
 const recallQuestionSource = read('src/96-recall-question-source.js');
@@ -28,7 +27,6 @@ assert.match(repositorySource, /function sourceQuestion\(\)[\s\S]*?catalog\.snap
 assert.doesNotMatch(repositorySource, /function current\(\)[\s\S]*?appliedQuestion\(\)\|\|sourceQuestion/);
 
 for (const [name, source, initializer] of [
-  ['training', trainingSource, 'initQuestionTrainingPage'],
   ['workspace', workspaceSource, 'init'],
   ['practice', practiceSource, 'init'],
 ]) {

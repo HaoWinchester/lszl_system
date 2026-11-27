@@ -28,9 +28,3 @@ class PaperReleaseWithdrawRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True, extra="forbid")
 
     revision: int = Field(ge=1)
-
-
-class PaperReleaseResponse(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    release: dict[str, Any]

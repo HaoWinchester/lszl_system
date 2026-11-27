@@ -31,7 +31,6 @@ const quick = controller.match(/async function quickCreateSynthesis\(\)\{[\s\S]*
 assert.doesNotMatch(quick, /openSynthesisModal/);
 assert.match(quick, /focusNode\(result\.node\.id/);
 // ⑥ 交集原则 + 预设复制为个人卡
-assert.match(controller, /function commonPresetFromPrincipleIntersection/);
 assert.match(controller, /principleIdsForQuestion\(question\)/);
 assert.match(controller, /cardType:asPersonal\?'user':'system'/);
 assert.match(controller, /typeof PersonalCards\.create==='function'/);
