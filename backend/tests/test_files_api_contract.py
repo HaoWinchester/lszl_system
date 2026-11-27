@@ -237,3 +237,14 @@ def test_graph_writers_keep_owned_create_save_folder_and_tag_access(username: st
     assert client.get(f"/api/v1/files/{file['id']}").json()["graphData"]["nodes"] == [{"id": "saved"}]
     assert client.post("/api/v1/files/folders", json={"name": "正常目录"}).status_code == 200
     assert client.post("/api/v1/files/tags", json={"name": "正常标签"}).status_code == 200
+
+
+def test_list_files_rejects_invalid_pagination_parameters() -> None:
+    client = TestClient(app)
+    login(client, "老师")
+    for params in ({"page": -1}, {"page": 0}, {"page_size": -10}, {"page_size": 0}, {"page_size": 201}):
+        response = client.get("/api/v1/files", params=params)
+        assert response.status_code == 422, (params, response.text)
+    ok = client.get("/api/v1/files", params={"page": 1, "page_size": 200})
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["page_size"] == 200

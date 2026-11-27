@@ -115,7 +115,7 @@ async def update_promotion_activity(body: dict, db: DB, _: AdminUser):
 
 # ---------- 操作日志 ----------
 @router.get("/logs")
-async def logs(db: DB, _: AdminUser, limit: int = 100):
+async def logs(db: DB, _: AdminUser, limit: int = Query(100, ge=1, le=200)):
     rows = await user_service.list_logs(db, limit=limit)
     return {"logs": [user_service.log_to_dict(l) for l in rows]}
 
