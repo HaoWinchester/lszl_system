@@ -222,8 +222,7 @@
 }
 
 /* 高性能视觉开关：关系标签 */
-.kg-perf-hide-relation-labels .edge-label,
-.kg-perf-hide-relation-labels .related-canvas-label{
+.kg-perf-hide-relation-labels .edge-label{
   display:none!important;
 }
 

@@ -86,9 +86,6 @@ def merge_receipts(c,u):
 def enforce_feedback_rate(rows,username,*,now=None):
     now=_now() if now is None else now
     if sum(1 for r in rows if _clean((r.get("submittedBy") or {}).get("username"))==username and int(r.get("createdAt") or 0)>=now-60000)>=MAX_FEEDBACK_WRITES_PER_MINUTE: raise EngagementRateLimitError("反馈提交过于频繁，请稍后再试。")
-def enforce_message_rate(rows,username,*,now=None):
-    now=_now() if now is None else now
-    if sum(1 for r in rows if _clean(r.get("createdBy"))==username and int(r.get("createdAt") or 0)>=now-60000)>=MAX_MESSAGE_WRITES_PER_MINUTE: raise EngagementRateLimitError("消息创建过于频繁，请稍后再试。")
 def trusted_legacy_rows(key,owner,role,storage):
     try: rows=json.loads(storage.get(key,"[]")) if isinstance(storage,dict) else []
     except (TypeError,ValueError,json.JSONDecodeError): return []
@@ -226,7 +223,6 @@ async def delete_announcement(db,user,message_id):
     if not a: raise EngagementNotFoundError("消息不存在。")
     if a.status=="published":raise EngagementValidationError("已发布消息请先撤回，不能直接删除。")
     await db.delete(a);await db.commit()
-def _allows(a,u):return a["type"]=="all" or (a["type"]=="roles" and u.role in a["roles"]) or (a["type"]=="users" and u.username in a["users"])
 async def list_user_messages(db,user, *, limit=None, offset=0):
     now=_now(); limit=max(1,min(int(limit or MAX_PAGE_SIZE),MAX_PAGE_SIZE)); offset=max(0,int(offset))
     audience=or_(AnnouncementAudience.audience_type=="all",and_(AnnouncementAudience.audience_type=="roles",AnnouncementAudience.audience_value==user.role),and_(AnnouncementAudience.audience_type=="users",AnnouncementAudience.audience_value==user.username))

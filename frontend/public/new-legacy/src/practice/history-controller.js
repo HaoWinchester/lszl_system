@@ -58,7 +58,7 @@
     if(!root)return null;
     const find=id=>root.querySelector('#'+id),list=find('practiceHistoryList'),empty=find('practiceHistoryEmpty'),summary=find('practiceHistorySummary'),more=find('practiceHistoryLoadMore'),status=find('practiceHistoryPageStatus'),clear=find('practiceClearHistoryBtn'),count=global.document?.getElementById('practiceHistoryCount'),body=list?.closest('.practice-drawer-body');
     const statusLabel=record=>({active:'进行中',paused:'已保存',completed:'已完成',abandoned:'已结束'})[record.status]||'状态未知';
-    function time(value){const date=new Date(value);return Number.isNaN(date.getTime())?'刚刚':date.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}
+    function time(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}
     function attempt(record){
       const id=escape(record.sessionId),answered=Math.max(0,Number(record.answered)||0),total=Math.max(0,Number(record.total)||0),rate=answered?Math.round(Math.max(0,Number(record.correct)||0)/answered*100)+'%':'—';
       return `<li class="practice-history-attempt"><div><strong>${escape(modeLabel(record.mode))} · ${statusLabel(record)}</strong><p>${escape(time(record.createdAt))} · 已答 ${answered}${total?' / '+total:''} 题 · 已答题正确率 ${rate}</p></div><div class="practice-history-actions">${record.sessionId&&['active','paused'].includes(record.status)?`<button type="button" data-history-resume="${id}">继续本次</button>`:''}${record.sessionId&&record.reportAvailable===true?`<button type="button" data-history-session="${id}">查看本次成绩</button>`:''}</div></li>`;

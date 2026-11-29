@@ -434,28 +434,6 @@
       else if(typeof qBankState!=='undefined'){qBankState.banks=null;qBankState.papers=null}
     }catch(error){}
   }
-  function loadBanks(){
-    const candidates=[];
-    try{
-      if(typeof qbLoadBanks==='function'){
-        const loaded=qbLoadBanks();
-        if(Array.isArray(loaded))candidates.push(...loaded);
-      }
-    }catch(error){
-      state.questionLoadError=String(error?.message||error||'题库读取失败');
-      console.error('多题画布题库读取失败',error);
-    }
-    if(!candidates.length){
-      try{
-        if(typeof qBankState!=='undefined'&&Array.isArray(qBankState.banks))candidates.push(...qBankState.banks);
-      }catch(error){}
-    }
-    return candidates.filter(bank=>bank&&Array.isArray(bank.questions));
-  }
-  function paperAllowedForRole(paper){
-    const entry=state.paperCatalog.find(item=>String(item.paper?.id)===String(paper?.id||'')&&(!paper?.releaseId||String(item.paper?.releaseId)===String(paper.releaseId)));
-    return entry?entry.availableCount>0:true;
-  }
   function lightweightPaperEntry(row={}){
     const paperId=String(row.paperId||row.id||'');
     const releaseId=String(row.releaseId||'');
@@ -640,13 +618,6 @@
   function selectedPaperEntry(){
     return state.paperCatalog.find(entry=>String(entry.paper?.id)===String(state.paperId||'')&&(!state.releaseId||String(entry.paper?.releaseId)===String(state.releaseId)))||null;
   }
-  function publishedPaperForQuestion(questionId,bankId='',preferredPaperId=''){
-    const matches=state.paperCatalog.filter(entry=>(entry.items||[]).some(item=>
-      String(item.question?.id||item.question?.sourceQuestionId||'')===String(questionId||'')&&
-      (!bankId||String(item.bank?.id||'')===String(bankId))
-    ));
-    return (matches.find(entry=>String(entry.paper?.id)===String(preferredPaperId||''))||matches[0]||null)?.paper||null;
-  }
   function renderPaperSelector(){
     const select=byId('qwPaperSelect');
     if(!select)return;
@@ -744,11 +715,6 @@
     return null;
   }
 
-  function nextLevel(current,direction,levels){
-    return global.KGCanvasViewportController?.nextZoomLevel?.(
-      current,direction,levels,MIN_ZOOM,MAX_ZOOM
-    )??current;
-  }
   function updateGrid(){
     return state.kernel?.viewport?.updateGrid?.()||false;
   }
@@ -1106,15 +1072,6 @@
   }
   function resolvedQuestionForNode(node){
     return findQuestion(node.questionId,node.bankId,node.paperId,node.releaseId)?.question||null;
-  }
-  function linkedSynthesisCount(nodeId){
-    const workspace=state.workspace||store()?.read?.(workspaceOptions())||{};
-    const nodes=workspace.nodes||{};
-    return (workspace.edges||[]).filter(edge=>{
-      if(String(edge.source)!==String(nodeId)&&String(edge.target)!==String(nodeId))return false;
-      const otherId=String(edge.source)===String(nodeId)?String(edge.target):String(edge.source);
-      return nodes[otherId]?.nodeType==='synthesis-card';
-    }).length;
   }
   function correctAnswerId(question={}){
     const explicit=String(question.correctAnswer||'').trim();
@@ -1567,8 +1524,6 @@
     return true;
   }
   function deleteSelectedCards(){return deleteWorkspaceBatchSelection()}
-  function deleteSelectedEdgesBatch(){return deleteWorkspaceBatchSelection()}
-
 
   function nodeMarkup(node){
     return node.nodeType==='synthesis-card'?synthesisNodeMarkup(node):questionNodeMarkup(node);
@@ -2165,11 +2120,6 @@
     notify('已建立并激活分组。双击名称可直接编辑；激活后可从容器空白区域或成员卡标题整体拖动。');
     return true;
   }
-  function mostFrequent(values=[]){
-    const counts=new Map();
-    values.map(value=>String(value||'').trim()).filter(Boolean).forEach(value=>counts.set(value,(counts.get(value)||0)+1));
-    return [...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'))[0]?.[0]||'';
-  }
   function normalizePrincipleLabel(value=''){
     let text=String(value||'').trim().replace(/^#+\s*/,'');
     if(!text)return '';
@@ -2200,13 +2150,6 @@
   }
   function principleIdsForQuestion(question={}){
     return PracticeSelector.questionPrincipleIds?.(question)||[...new Set([...(Array.isArray(question.principleIds)?question.principleIds:[]),...(Array.isArray(question.metadata?.principleIds)?question.metadata.principleIds:[])].map(String).filter(Boolean))];
-  }
-  function principleIdForRecord(record){
-    const question=resolvedQuestionForNode(record?.node||{})||{};
-    const explicit=principleIdsForQuestion(question)[0]||'';
-    if(explicit)return explicit;
-    const label=principleLabelForRecord(record).replace(/^原则\s*[:：-]?\s*/,'');
-    return Principles.findByName?.(label)?.id||'';
   }
   function principleDisplayName(principleId='',fallback=''){
     return Principles.get?.(principleId)?.name||String(fallback||'').replace(/^原则\s*[:：-]?\s*/,'')||'待提炼';
@@ -2333,22 +2276,6 @@
   }
   // P4.5.34：放宽共同原则判定——正确选项原则一致（原规则，最强匹配）之外，
   // 也接受"所选题目的 principleIds 有交集"：交集里第一个有启用预设的原则即命中。
-  function commonPresetFromPrincipleIntersection(questions=[]){
-    let common=null;
-    for(const record of questions){
-      const question=resolvedQuestionForNode(record?.node||{})||{};
-      const ids=(principleIdsForQuestion(question)||[]).map(String).filter(Boolean);
-      if(!ids.length)return null;
-      common=common==null?new Set(ids):new Set([...common].filter(id=>ids.includes(id)));
-      if(!common.size)return null;
-    }
-    if(!common)return null;
-    for(const principleId of common){
-      const preset=Presets.getByPrincipleId?.(principleId,{activeOnly:true});
-      if(preset)return {principleId:String(principleId),preset};
-    }
-    return null;
-  }
   function synthesisDraftFromSelection(records=selectedRecords()){
     const questions=records.filter(record=>record.node?.nodeType==='question-reference');
     let principleId='',preset=null,fallbackReason='所选题目没有共同且唯一的启用原则预设。';
@@ -2470,9 +2397,6 @@
     return items.find(item=>questionItemIdentity(item)===identity)
       ||items.find(item=>String(item.question?.id||item.question?.sourceQuestionId||'')===String(node.questionId||'')&&String(item.bank?.id||item.question?.sourceBankId||'')===String(node.bankId||''))
       ||null;
-  }
-  function principleLabelForQuestionItem(item={}){
-    return principleLabelsForQuestion(item.question||{},{} )[0]||'';
   }
   function cycleSynthesisPracticeLevel(nodeId){
     if(!canEdit())return false;
@@ -3097,19 +3021,6 @@
       redo:()=>restoreWorkspaceSnapshot(after,'structure-history-redo')
     })||false;
   }
-  function commitWorkspaceMutation(label,mutator,message=''){
-    if(!canEdit())return null;
-    const before=workspaceSnapshot();
-    const draft=clone(before);
-    const next=typeof mutator==='function'?(mutator(draft)||draft):draft;
-    state.suppressStoreEvent=true;
-    try{state.workspace=store()?.write?.(next,{reason:'structure-'+String(label||'updated')})||next}finally{state.suppressStoreEvent=false}
-    const after=workspaceSnapshot();
-    pushWorkspaceHistory(label,before,after);
-    renderCards();
-    if(message)notify(message+' 可按 Ctrl/Command+Z 撤销。');
-    return after;
-  }
   function modalElements(){return ['qwSynthesisModal','qwGroupModal','qwEdgeModal'].map(byId).filter(Boolean)}
   function closeStructureModals(){
     modalElements().forEach(element=>element.hidden=true);
@@ -3718,14 +3629,6 @@
     try{result=store()?.updateEdge?.(edgeId,patch,workspaceOptions())}finally{state.suppressStoreEvent=false}
     if(!result?.edge)return false;state.workspace=result.workspace||store()?.ensure?.(workspaceOptions())||state.workspace;
     const after=workspaceSnapshot();pushWorkspaceHistory(label||'修改关系',before,after);renderEdges();showEdgeQuickMenu(edgeId);notify((label||'关系已更新')+'。');return true;
-  }
-  async function deleteEdgeById(edgeId,options={}){
-    if(!canEdit())return false;
-    const target=state.workspaceId;
-    if(options.confirm!==false&&!await global.KGDialogs.confirm('删除这条关系线？',{danger:true}))return false;
-    if(target!==state.workspaceId||!canEdit())return false;
-    const before=workspaceSnapshot();state.suppressStoreEvent=true;try{store()?.removeEdge?.(edgeId,workspaceOptions())}finally{state.suppressStoreEvent=false}
-    state.workspace=store()?.ensure?.(workspaceOptions())||state.workspace;state.selectedEdgeIds.delete(String(edgeId));const after=workspaceSnapshot();pushWorkspaceHistory('删除关系',before,after);hideEdgeQuickMenu();hideEdgeInlineEditor();renderEdges();notify('已删除关系。');return true;
   }
   function renderStructure(){renderGroups();renderEdges()}
   function recordRect(record){
@@ -5237,7 +5140,6 @@
     viewEl.style.height=Math.max(6,rect.height/state.zoom*model.scale)+'px';
   }
 
-
   function bindMinimapControls(){
     if(state.runtime?.minimap)return;
     const dock=byId('qwBottomRightDock'),minimap=byId('qwMinimap'),view=byId('qwMinimapView'),toggle=byId('qwMinimapToggleBtn');
@@ -5296,7 +5198,6 @@
     refreshAnalysisPanelContents();
     return true;
   }
-
 
   function ensureCanvasContextMenu(){
     if(state.contextMenu)return state.contextMenu;

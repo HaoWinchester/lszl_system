@@ -24,7 +24,7 @@ const legacyIndexedDbLiteralOwners = Object.freeze({
 const legacyCleanupLiteralOwners = Object.freeze({
   kg_remote_auth_session_v1: new Set(['src/29-auth-core.js']),
 })
-const transientSourceDirectories = new Set(['.pytest_cache', '__pycache__'])
+const transientSourceDirectories = new Set(['.pytest_cache', '__pycache__', 'tests', 'visual-regression'])
 
 function parseArgs(argv) {
   const args = { source: resolve(repoDir, 'new-legacy'), out: resolve(frontendDir, 'public', 'new-legacy') }
@@ -887,9 +887,7 @@ function injectPage(html, page, version) {
   }
   const authTag = page === 'index.html'
     ? '<script defer src="src/30-auth-guards.js"></script>'
-    : page === 'question-training.html' && !retiredSingleDeepRedirectShell
-      ? '<script defer src="src/72-question-training-page.js"></script>'
-      : ''
+    : ''
   if (authTag) {
     if (!generated.includes(authTag)) {
       throw new Error(`new-legacy ${page} 认证脚本顺序已变化，请复核直接后端适配器`)

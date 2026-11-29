@@ -127,8 +127,6 @@
     })
     ;(document.fullscreenElement || document.body).append(dialog); settingsDialog = dialog; dialog.showModal()
   }
-  // 与后端 MANAGER_ROLES 对齐：可删任意留言的角色。
-  const MANAGER_ROLES = new Set(['admin', 'teacher'])
 
   function text(value) { return String(value == null ? '' : value) }
   function stemMarkup(value){return global.KGStemTable?global.KGStemTable.render(value):value}
@@ -149,7 +147,6 @@
   function currentUser() {
     try { return global.KGAuthCore?.currentUser?.() || null } catch (error) { return null }
   }
-  function canManage(user) { return !!user && MANAGER_ROLES.has(text(user.role)) }
 
   function request(path, options = {}) {
     const owner=currentUser()?.username

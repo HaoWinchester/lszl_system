@@ -205,7 +205,6 @@ function isNodeFullyLocked(nodeOrId){
   return !!(node&&window.KGGraphModel?.interactionOf?.(node).locked);
 }
 function lockedNodeIdsFrom(ids=[]){return [...new Set(ids)].filter(id=>isNodeFullyLocked(id))}
-function selectedLockedNodeIds(){return lockedNodeIdsFrom(selectedNodeIdsForClipboard())}
 function rejectLockedNodeAction(action='操作',ids=null){
   const locked=lockedNodeIdsFrom(ids||selectedNodeIdsForClipboard());
   if(!locked.length)return false;
@@ -608,7 +607,6 @@ function isLargeGraphPreferenceEnabled(){
 }
 function isGraphOverLargeThreshold(){return state.nodes.length>=LARGE_GRAPH_NODE_THRESHOLD||state.links.length>=LARGE_GRAPH_LINK_THRESHOLD}
 function isLargeGraphMode(){return false}
-function shouldShowLargeGraphOverview(){return !!(isLargeGraphMode()&&largeGraphOverviewEnabled)}
 function normalizeRelatedScopeAnchor(){
   if(relatedScopeAnchorNodeId&&!nodeById(relatedScopeAnchorNodeId))relatedScopeAnchorNodeId=null;
   return relatedScopeAnchorNodeId;
@@ -1330,19 +1328,6 @@ function isNormalGraphTrunkLink(link,a,b){
   if(/包含|展开|指导|支撑|核心|主线|骨架|总览|原则|绩效领域/.test(t))return true;
   return isNormalGraphTrunkNode(a)&&isNormalGraphTrunkNode(b);
 }
-function normalModeEdgeLabelNodeIds(){
-  const ids=new Set();
-  if(state.selectedNodeId)ids.add(state.selectedNodeId);
-  if(state.linkSourceId)ids.add(state.linkSourceId);
-  if(selectedNodeIds&&selectedNodeIds.size)selectedNodeIds.forEach(id=>ids.add(id));
-  return ids;
-}
-function shouldShowEdgeLabel(link,large,edgeIsLocal,labelText,labelCount,normalLabelNodeIds){
-  if(!labelText)return false;
-  if(state.selectedLinkId===link.id||selectedLinkIds.has(String(link.id)))return true;
-  if(large)return !!(edgeIsLocal&&labelCount<LARGE_GRAPH_SELECTED_LABEL_LIMIT);
-  return !!(normalLabelNodeIds&&normalLabelNodeIds.size&&(normalLabelNodeIds.has(link.from)||normalLabelNodeIds.has(link.to)));
-}
 function shouldRenderLinkInCurrentMode(link,nodeMap,localIds,renderedCount){
   if(!link||!linkRenderPoints(link,nodeMap))return false;
   const selected=state.selectedLinkId===link.id||selectedLinkIds.has(String(link.id)),localMatch=!!(localIds&&localIds.size&&(localIds.has(link.from)||localIds.has(link.to)));
@@ -1425,7 +1410,6 @@ function renderEdges(){
   edgeBaseLayer.appendChild(baseFrag);edgeGroup.replaceChildren(edgeHoverLayer,edgeBaseLayer,edgeFeedbackLayer);ensureEdgeControlsSurface().replaceChildren(edgeControlLayer);edgeSelectionPaintedIds=new Set();refreshEdgeSelectionClasses({renderPanel:false});updateSelectedEdgeControlScale();
 }
 let edgeRenderPending=false,edgeGeometryRenderPending=false,pendingEdgeNodeIds=new Set(),homeEdgeDragPerformanceController=null;
-function requestEdgeRender(){if(edgeRenderPending)return;edgeRenderPending=true;requestAnimationFrame(()=>{edgeRenderPending=false;renderEdges()})}
 function updateVisibleLinkGeometryForDrag(link,dom,nodeMap){
   if(!link||!dom?.vis)return false;
   const points=linkRenderPoints(link,nodeMap);if(!points)return false;
@@ -1464,11 +1448,6 @@ function ensureHomeEdgeDragPerformanceController(){
 }
 
 function clearMultiSelection(){selectedTextElementIds.clear();const controller=ensureGraphSelectionController();if(controller)return controller.clearMulti();selectedNodeIds.clear();selectedLinkIds.clear()}
-function selectedNodeTitle(){
-  if(!selectedNodeIds.size)return '';
-  const names=[...selectedNodeIds].map(id=>nodeById(id)).filter(Boolean).slice(0,3).map(n=>n.title);
-  return names.join('、')+(selectedNodeIds.size>3?' 等':'');
-}
 
 const GRAPH_UNDO_LIMIT=50;
 let graphClipboardNodes=null,graphClipboardTextElement=null,lastGraphPointerWorldPosition=null;
@@ -1552,7 +1531,6 @@ function restoreGraphRedoSnapshot(){
   showStatus(`已恢复：${item.label}。`);
   return true;
 }
-function redoGraphUndoSnapshot(){return restoreGraphRedoSnapshot()}
 function selectedNodeIdsForClipboard(){
   const rawIds=selectedNodeIds&&selectedNodeIds.size?[...selectedNodeIds]:(state.selectedNodeId?[state.selectedNodeId]:[]);
   const idSet=new Set(rawIds.filter(id=>nodeById(id)));
@@ -2678,7 +2656,6 @@ cardsLayer.addEventListener('click',e=>{
   e.stopPropagation();
 },true);
 
-
 cardsLayer.addEventListener('click',e=>{
   if(isCanvasPanMode()){e.preventDefault();e.stopPropagation();return}
   const btn=e.target.closest&&e.target.closest('.node-size-btn');if(!btn)return;
@@ -2993,7 +2970,6 @@ cardsLayer.addEventListener('pointerout',e=>{
 detailPanel.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
 detailPanel.addEventListener('pointerenter',()=>clearTimeout(hoverDetailTimer));
 detailPanel.addEventListener('pointerleave',()=>scheduleHoverDetailHide());
-
 
 function relatedScopeRelationForNode(id){
   if(!id)return null;
@@ -4336,7 +4312,6 @@ function openMindmapControls(){
   window.KGGraphMindmapThemes.controls(host,{getGraph:()=>state,getSelectedIds:()=>[...new Set([...selectedNodeIds,state.selectedNodeId].filter(Boolean))],runLayout:applyMindmapLayout,runTheme:applyMindmapTheme,runUndo:()=>restoreGraphUndoSnapshot()});
   const unmount=window.KGCanvasDomInteraction.mountOverlay(host);formalMindmapCleanup=()=>{unmount();host.remove()};return true;
 }
-
 
 let graphQuestionBatchController=null;
 function openGraphQuestionBatch(){

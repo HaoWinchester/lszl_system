@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.canvas_ink import validate_strokes
 from app.core.security import now_utc, uid
 from app.models.question import Question, QuestionBank
-from app.models.paper_release import PaperReleaseQuestion
 from app.models.training import (
     CanvasWorkspace,
     LearningEvent,
@@ -865,102 +864,6 @@ async def record_practice_answer(
     }
 
 
-async def list_practice_mistakes(db: AsyncSession, owner: str) -> list[dict]:
-    rows = (
-        await db.execute(
-            select(PracticeMistake)
-            .where(PracticeMistake.owner_id == owner)
-            .order_by(PracticeMistake.updated_at.desc(), PracticeMistake.id)
-        )
-    ).scalars().all()
-    return [_practice_mistake_to_dict(row, reveal_answer=False) for row in rows]
-
-
-async def record_mistake_from_release(
-    db: AsyncSession,
-    owner: str,
-    release_question: "PaperReleaseQuestion",
-    *,
-    paper_id: str,
-    source_mode: str,
-    selected_answer: str,
-    language_mode: str = "zh",
-    commit: bool = True,
-) -> PracticeMistake:
-    """Record a wrong answer for a question that only exists in a frozen release.
-
-    复用 PracticeMistake 长期错题模型：题干/解析来自 PaperReleaseQuestion 的
-    冻结快照，保证即使源 Question 被删除，错题本身仍然可复盘。
-    """
-
-    question_id = release_question.question_id
-    await _practice_write_lock(db, owner, question_id)
-    mistake = (
-        await db.execute(
-            select(PracticeMistake).where(
-                PracticeMistake.owner_id == owner,
-                PracticeMistake.question_id == question_id,
-                (
-                    PracticeMistake.release_id == release_question.release_id
-                    if release_question.release_id
-                    else PracticeMistake.release_id.is_(None)
-                ),
-            ).with_for_update()
-        )
-    ).scalar_one_or_none()
-    now = now_utc()
-    snapshot = release_question.snapshot or {}
-    knowledge = _practice_snapshot_knowledge(snapshot)
-    practice_snapshot = _question_snapshot_from_payload(snapshot)
-    if mistake is None:
-        mistake = PracticeMistake(
-            id=uid("pm_"),
-            owner_id=owner,
-            question_id=question_id,
-            bank_id=release_question.bank_id,
-            paper_id=paper_id or None,
-            release_id=release_question.release_id,
-            paper_version=0,
-            paper_name="发布试卷练习",
-            source_mode=source_mode[:32] or "challenge",
-            language_mode=language_mode.lower(),
-            question_snapshot=practice_snapshot,
-            knowledge=knowledge,
-            selected_answers=_latest_actual_wrong_answers(
-                selected_answer, practice_snapshot
-            ),
-            status="pending",
-            wrong_count=1,
-            first_wrong_at=now,
-            last_wrong_at=now,
-        )
-        db.add(mistake)
-    else:
-        mistake.question_snapshot = practice_snapshot
-        mistake.knowledge = knowledge
-        mistake.selected_answers = _latest_actual_wrong_answers(
-            selected_answer, practice_snapshot
-        )
-        if mistake.status != "needs_remediation":
-            mistake.status = "pending"
-        mistake.wrong_count += 1
-        mistake.revenge_correct_count = 0
-        mistake.last_wrong_at = now
-        mistake.next_review_at = None
-        mistake.mastered_at = None
-    await _append_practice_event(
-        db,
-        owner,
-        event_type="PRACTICE_MISTAKE_RECORDED",
-        question_id=question_id,
-        payload={"mistakeId": mistake.id, "status": mistake.status, "knowledge": knowledge},
-    )
-    if commit:
-        await db.commit()
-        await db.refresh(mistake)
-    return mistake
-
-
 def _practice_stats(rows: list[PracticeMistake], now) -> dict:
     pending = [row for row in rows if row.status == "pending"]
     remediation = [row for row in rows if row.status == "needs_remediation"]
@@ -1243,10 +1146,6 @@ def build_global_revenge_pool(
             default=None,
         )),
     }
-
-
-async def global_revenge_candidates(db: AsyncSession, owner: str) -> list[dict]:
-    return (await global_revenge_pool(db, owner))["candidates"]
 
 
 async def global_revenge_pool(db: AsyncSession, owner: str, *, lite: bool = False) -> dict:

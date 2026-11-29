@@ -65,15 +65,6 @@ def _json_text(value: object, label: str) -> str:
     return encoded
 
 
-def _decode(value: str | None, fallback: object, label: str) -> Any:
-    if value is None:
-        return deepcopy(fallback)
-    try:
-        return json.loads(value)
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"服务器{label}数据损坏，已拒绝覆盖") from exc
-
-
 def _subject_id(value: object) -> str:
     subject_id = str(value or "").strip()
     if not subject_id or len(subject_id) > 128:

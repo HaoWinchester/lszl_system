@@ -18,8 +18,8 @@
     start();
     return promise;
   }
-  function fileHandler(task){
-    return event=>run('prep-file-import',()=>task(event),Array.from(global.document.querySelectorAll('input[type="file"]')));
+  function fileHandler(key,task){
+    return event=>run(key,()=>task(event),Array.from(global.document.querySelectorAll('input[type="file"]')));
   }
   global.KGImportGuard=Object.freeze({run,fileHandler,isBusy:key=>pending.has(key)});
 })(globalThis);

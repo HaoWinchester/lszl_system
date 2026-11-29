@@ -3,47 +3,7 @@
  * 1. 缩放档位与知识图谱统一
  * 2. 进度节点视觉缩小
  * 3. 左右悬浮工具固定在 OverlayLayer
- * 4. 点阵背景跟随世界坐标平移和缩放
  */
-
-/* 点阵背景使用画布提供的世界坐标变量 */
-.question-body.q-case-body.qt-canvas-viewport{
-  --qt-grid-size:24px;
-  --qt-grid-major-size:96px;
-  --qt-grid-x:0px;
-  --qt-grid-y:0px;
-  --qt-grid-major-x:0px;
-  --qt-grid-major-y:0px;
-}
-.qt-canvas-background{
-  background-color:#f8f9fd!important;
-  background-image:
-    radial-gradient(circle at 1px 1px,rgba(109,93,252,.23) 1.15px,transparent 1.35px),
-    radial-gradient(circle at 1px 1px,rgba(100,116,139,.12) .85px,transparent 1.05px),
-    linear-gradient(135deg,rgba(255,255,255,.74),rgba(246,247,252,.92))!important;
-  background-repeat:repeat,repeat,no-repeat!important;
-  background-size:
-    var(--qt-grid-major-size) var(--qt-grid-major-size),
-    var(--qt-grid-size) var(--qt-grid-size),
-    100% 100%!important;
-  background-position:
-    var(--qt-grid-major-x) var(--qt-grid-major-y),
-    var(--qt-grid-x) var(--qt-grid-y),
-    0 0!important;
-  will-change:background-position,background-size;
-}
-.qt-canvas-viewport[data-grid-lod="far"] .qt-canvas-background{
-  background-image:
-    radial-gradient(circle at 1px 1px,rgba(109,93,252,.22) 1.1px,transparent 1.3px),
-    radial-gradient(circle at 1px 1px,rgba(100,116,139,.08) .7px,transparent .95px),
-    linear-gradient(135deg,rgba(255,255,255,.74),rgba(246,247,252,.92))!important;
-}
-.qt-canvas-viewport[data-grid-lod="near"] .qt-canvas-background{
-  background-image:
-    radial-gradient(circle at 1px 1px,rgba(109,93,252,.2) 1.05px,transparent 1.3px),
-    radial-gradient(circle at 1px 1px,rgba(100,116,139,.14) .9px,transparent 1.1px),
-    linear-gradient(135deg,rgba(255,255,255,.74),rgba(246,247,252,.92))!important;
-}
 
 /* 左右悬浮工具不再依赖 flex 剩余空间，也不随浏览器缩放误触发隐藏 */
 .qt-canvas-toolbar{
@@ -282,8 +242,7 @@
     max-width:220px!important;
     gap:3px!important;
   }
-  .qt-question-dock-trigger>span:nth-child(2),
-  .qt-mode-switch button>span:last-child{
+  .qt-question-dock-trigger>span:nth-child(2){
     display:none;
   }
   .qt-canvas-help,
@@ -319,7 +278,6 @@
 }
 
 /* 真实移动小屏：只读、单卡、可切题和作答，不开放自由探索和编辑工具 */
-body[data-canvas-readonly="1"] .qt-mode-switch,
 body[data-canvas-readonly="1"] .qt-canvas-help,
 body[data-canvas-readonly="1"] .qt-canvas-font-menu,
 body[data-canvas-readonly="1"] .qt-path-selection-label,

@@ -110,15 +110,6 @@ async def load_published_question(
     return question_from_snapshot(snapshot) if snapshot is not None else None
 
 
-async def load_or_project_published_question(
-    db: AsyncSession,
-    user: User,
-    question_id: str,
-) -> None:
-    """旧调用签名仅保留 fail-closed 兼容；请求链不再投影 runtime 快照。"""
-    return None
-
-
 async def can_learn_published_question(
     db: AsyncSession,
     user: User,

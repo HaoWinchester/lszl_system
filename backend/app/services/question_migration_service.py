@@ -1765,41 +1765,6 @@ async def _build_paper_snapshot(
     )
 
 
-def _paper_mutation_state(paper: ExamPaper) -> tuple[Any, ...]:
-    return (
-        paper.owner_id,
-        paper.name,
-        paper.subject,
-        paper.description,
-        paper.category_id,
-        paper.total_count,
-        paper.status,
-        paper.revision,
-        paper.quotas,
-        paper.access_policy,
-        paper.enabled_modes,
-        paper.mode_config_version,
-        paper.purpose,
-        paper.published_at,
-        paper.archived_at,
-        paper.restored_at,
-        paper.withdrawn_at,
-        paper.published_release_id,
-        paper.published_version,
-    )
-
-
-def _paper_category_mutation_state(category: PaperCategory) -> tuple[Any, ...]:
-    return (
-        category.owner_id,
-        category.name,
-        category.description,
-        category.order_index,
-        category.revision,
-        category.archived_at,
-    )
-
-
 async def _apply_paper_snapshot(
     db: AsyncSession,
     actor_username: str,
@@ -2515,53 +2480,6 @@ def _assign_migrated_question(
     question.reasoning_steps = payload.get("reasoningSteps") or []
     question.status = payload.get("status") or {}
     question.lifecycle = payload.get("lifecycle") or {"status": "active"}
-
-
-def _bank_mutation_state(bank: QuestionBank) -> tuple[Any, ...]:
-    return (
-        bank.owner_id,
-        bank.name,
-        bank.subject,
-        bank.description,
-        bank.version,
-        bank.visibility,
-        bank.revision,
-        bank.created_by,
-        bank.updated_by,
-    )
-
-
-def _question_mutation_state(question: Question) -> tuple[Any, ...]:
-    return (
-        question.bank_id,
-        question.title,
-        question.type,
-        question.subject,
-        question.difficulty,
-        question.domain,
-        question.topic,
-        question.teacher_number,
-        question.scope,
-        question.content_hash,
-        question.creator_id,
-        question.creator_name,
-        question.created_by,
-        question.updated_by,
-        question.revision,
-        question.tags,
-        question.stem_parts,
-        question.options,
-        question.correct_answer,
-        question.analysis,
-        question.translations,
-        question.content_metadata,
-        question.key_path,
-        question.clues,
-        question.concepts,
-        question.reasoning_steps,
-        question.status,
-        question.lifecycle,
-    )
 
 
 async def _apply_snapshot(

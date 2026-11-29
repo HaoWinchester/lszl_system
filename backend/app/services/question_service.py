@@ -54,12 +54,6 @@ def _import_source_identity(item) -> str:
     return str(getattr(item, "source_id", None) or getattr(item, "id", "") or "").strip()
 
 
-def paper_to_dict(p: ExamPaper, question_count: int = 0) -> dict:
-    from app.services import paper_service
-
-    return paper_service.serialize_paper(p, question_count=question_count)
-
-
 # ---------- 题库 ----------
 async def _resolve_actor(db: AsyncSession, actor: User | str) -> User | None:
     if isinstance(actor, User):
@@ -1364,9 +1358,3 @@ async def set_published(
         return None
     await db.refresh(p)
     return p
-
-
-async def get_paper_with_questions(db: AsyncSession, actor: User, paper_id: str) -> dict | None:
-    from app.services import paper_service
-
-    return await paper_service.get_paper(db, actor, paper_id)

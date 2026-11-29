@@ -168,10 +168,6 @@ def read_xml(data):
         reject('XML 内容损坏')
 
 
-def local_attributes(element):
-    return {k.split('}')[-1]: v for k, v in element.attrib.items()}
-
-
 def xml_sheets(entries):
     if 'META-INF/manifest.xml' not in entries: reject('XML 包缺少 META-INF/manifest.xml')
     read_xml(entries['META-INF/manifest.xml'])

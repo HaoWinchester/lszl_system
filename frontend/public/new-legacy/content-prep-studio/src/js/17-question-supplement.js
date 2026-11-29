@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     downloadJson(questionSupplementTemplatePayload(),`${safeName(state.questionBank.name||'PMP题库')}_Question_Supplement_Template.json`,{auditType:'question-supplement-template'});
   });
   const file=document.getElementById('fileQuestionSupplement');
-  if(file)file.addEventListener('change',KGImportGuard.fileHandler(async e=>{
+  if(file)file.addEventListener('change',KGImportGuard.fileHandler('prep-file-import',async e=>{
     const f=e.target.files&&e.target.files[0];
     if(!f)return;
     const mode=document.getElementById('questionSupplementMode')?.value||'fill-empty';

@@ -770,21 +770,6 @@ def _external_owner_ids(
     return None if not item_rows or has_shared else scoped_owners
 
 
-def _payload_entity_ids(payload: Any, *keys: str) -> set[str]:
-    decoded = _decoded_payload(payload)
-    rows = decoded if isinstance(decoded, list) else [decoded]
-    identifiers: set[str] = set()
-    for row in rows:
-        if not isinstance(row, Mapping):
-            continue
-        for key in keys:
-            value = str(row.get(key) or "").strip()
-            if value:
-                identifiers.add(value)
-                break
-    return identifiers
-
-
 async def _external_item_proofs(
     db: AsyncSession, items: Iterable[RuntimeMigrationItem]
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:

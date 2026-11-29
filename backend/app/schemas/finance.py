@@ -54,9 +54,3 @@ class FinanceMonthlySummary(BaseModel):
     month: str
     total: Decimal
     count: int
-
-
-class FinanceRecordListOut(BaseModel):
-    items: list[FinanceRecordOut]
-    monthly: list[FinanceMonthlySummary]
-    pagination: dict
