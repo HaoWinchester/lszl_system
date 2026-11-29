@@ -187,7 +187,7 @@
       const label = questionNumbers[id] ? `第 ${questionNumbers[id]} 题` : text(id)
       return `<button type="button" data-review-question="${escapeHTML(id)}" aria-label="回看${escapeHTML(label)}">${escapeHTML(label)}</button>`
     }).join('')
-    root.innerHTML = `<article class="practice-result-report"><button type="button" class="practice-summary-fab" data-report-summary aria-label="返回练习摘要" title="返回练习摘要"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z" fill="currentColor"/></svg><span>练习摘要</span></button>
+    root.innerHTML = `<article class="practice-result-report"><button type="button" class="practice-report-back" data-report-lobby="top" aria-label="返回练习大厅"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>返回大厅</span></button><button type="button" class="practice-summary-fab" data-report-summary aria-label="返回练习摘要" title="返回练习摘要"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z" fill="currentColor"/></svg><span>练习摘要</span></button>
       <header class="practice-report-header"><img class="practice-report-logo" src="/assets/logo.jpg" alt="logo"/><div><span>${isSimulation ? 'SIMULATION REPORT' : 'PRACTICE SUMMARY'}</span><h1>${isSimulation ? 'PMP 模拟成绩分析报告' : '本次练习摘要'}</h1></div></header>
       <section class="practice-report-meta"><div><span>学员</span><strong>${escapeHTML(report.learner || '当前学员')}</strong></div><div><span>试卷</span><strong>${escapeHTML(report.paperName || 'PMP 模拟练习')}</strong></div><div><span>日期</span><strong>${escapeHTML(report.examDate || report.completedAt || '')}</strong></div><div><span>报告编号</span><strong>${escapeHTML(report.reportNumber || report.sessionId || '')}</strong></div></section>
       <section class="practice-report-overall ${isSimulation ? resultClass : ''}"><div><span>${isSimulation ? 'OVERALL PERFORMANCE' : 'PRACTICE COVERAGE'}</span><h2>${isSimulation ? escapeHTML(report.resultLabel || `模拟考试结果：${report.passed ? 'PASS' : 'FAIL'}`) : '本次练习摘要'}</h2><p>${isSimulation ? '本结果按本次会话的冻结规则生成。' : '仅反映本次抽取题目的表现。'}</p></div><div class="practice-report-score"><strong>${isSimulation ? score.toFixed(2).replace(/\.00$/, '') : number(report.accuracyPercent).toFixed(2).replace(/\.00$/, '')}</strong><span>${isSimulation ? `模拟分 / 100${report.maxScore ? ` · ${number(report.rawScore)} / ${number(report.maxScore)} 原始分` : ''}` : '本次正确率 / 100'}</span></div></section>
@@ -215,7 +215,7 @@
     if(options.onReviewQuestion)root.querySelectorAll('[data-report-unscored]').forEach(button=>button.addEventListener('click',()=>options.onReviewQuestion(button.dataset.reportUnscored)))
     global.KGQuestionMaterials?.bindMedia(root)
     root.querySelector('[data-report-again]')?.addEventListener('click', () => options.onAgain?.())
-    root.querySelector('[data-report-lobby]')?.addEventListener('click', () => options.onLobby?.())
+    root.querySelectorAll('[data-report-lobby]').forEach(button => button.addEventListener('click', () => options.onLobby?.()))
     return true
   }
 

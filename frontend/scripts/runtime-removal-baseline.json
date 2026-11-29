@@ -3868,6 +3868,21 @@
       "path": "new-legacy/src/teacher/training-config/workspace-layout.js",
       "token": "kg_training_workspace_layout_v1",
       "ordinal": 1
+    },
+    {
+      "path": "backend/app/services/runtime_retirement_service.py",
+      "token": "kg_question_language_hint_dismissed_v1",
+      "ordinal": 1
+    },
+    {
+      "path": "frontend/scripts/new-legacy-contract.json",
+      "token": "kg_question_language_hint_dismissed_v1",
+      "ordinal": 1
+    },
+    {
+      "path": "new-legacy/src/86-question-language-ui.js",
+      "token": "kg_question_language_hint_dismissed_v1",
+      "ordinal": 1
     }
   ],
   "dynamicRuntimeKey": [
@@ -4520,6 +4535,16 @@
       "path": "new-legacy/src/teacher/teacher-assistant.js",
       "token": "slot",
       "ordinal": 3
+    },
+    {
+      "path": "new-legacy/src/86-question-language-ui.js",
+      "token": "HINT_DISMISS_KEY",
+      "ordinal": 1
+    },
+    {
+      "path": "new-legacy/src/86-question-language-ui.js",
+      "token": "HINT_DISMISS_KEY",
+      "ordinal": 2
     }
   ],
   "devicePreferenceStorage": []

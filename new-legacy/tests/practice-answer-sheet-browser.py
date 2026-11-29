@@ -833,8 +833,7 @@ with sync_playwright() as playwright:
     # 服务端已冻结随机题序：首次从第 1 题开始，跳题与恢复沿用同一序列。
     for mode in ("challenge", "scholar", "practice"):
         page.evaluate("KGPracticeMode.showLobby()")
-        page.locator('[data-config-dropdown="order"]').click()
-        page.locator('[data-config-menu="order"] [data-value="random"]').click()
+        # 服务端会话自带 runtimeState.order=random；入口选择器已下线，恢复仍沿用冻结序列。
         page.evaluate(
             """mode=>{
               const order=[7,2,9,1,8,3,10,4,6,5];
@@ -871,9 +870,7 @@ with sync_playwright() as playwright:
         assert saved['runtimeState']['currentIndex'] == 7, saved
         assert saved['runtimeState']['order'] == 'random', saved
         assert saved['answers']['random-q7']['selectedAnswer'] == 'A', saved
-        # 大厅选择不能改写已保存会话的随机顺序。
-        page.locator('[data-config-dropdown="order"]').click()
-        page.locator('[data-config-menu="order"] [data-value="paper"]').click()
+        # 大厅不再提供顺序选择；重新进入不能改写已保存会话的冻结顺序。
         page.evaluate("mode=>KGPracticeMode.startPractice(mode)", mode)
         assert_question_progress(page, 8, 10)
         assert page.locator('#practiceQuestionStem').inner_text() == '随机来源题 4'

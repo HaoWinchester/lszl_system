@@ -234,7 +234,6 @@
     if(!release){showToast('这份试卷版本已更新或下架，请返回大厅重新选择。');return}
     selectPaper(release.id);state.selectedCount=next.count;state.order='paper';
     dom.countInputs.forEach(input=>input.checked=Number(input.value)===next.count);
-    dom.orderInputs.forEach(input=>input.checked=input.value==='paper');
     return startPractice('practice',{fresh:true});
   }
   function selectionNotice(session){
@@ -428,11 +427,6 @@
     showToast(access?.message||'开通会员即可解锁全部 VIP 试卷。');
     return false;
   }
-  function shuffle(items){
-    const list=items.slice();
-    for(let index=list.length-1;index>0;index--){const swap=Math.floor(Math.random()*(index+1));[list[index],list[swap]]=[list[swap],list[index]]}
-    return list;
-  }
   function streakBonus(streak){if(streak>=8)return 10;if(streak>=5)return 5;if(streak>=3)return 2;return 0}
   function accuracy(){const total=state.questions.length;return total?Math.round(state.correct/total*100):0}
   function elapsed(){return Math.max(0,(state.endedAt||Date.now())-state.startedAt)}
@@ -460,6 +454,7 @@
     if(name==='game')retriggerViewAnimation(dom.game,'is-entering');
     document.body.dataset.practiceView=name;
     if(name==='game')renderSelectionNotice();
+    if(name==='game')global.setTimeout(()=>global.KGQuestionLanguageUI?.showSwitchHint?.($('practiceLanguageCycle')),150);
     if(name!=='game'){setDangerVignette(false);if(dom.questionNav)dom.questionNav.hidden=true}
   }
   function renderHeartIcon(){
@@ -1318,7 +1313,7 @@
     return true;
   }
   function practiceEntryInput(mode,catalog,count){
-    const order=mode==='revenge'?'paper':(dom.orderInputs.find(input=>input.checked)?.value||'paper');
+    const order='paper';
     if(mode==='revenge')return {mode,count:revengePolicy().requestCount,order};
     return {paperId:text(catalog?.paperId||catalog?.id),releaseId:text(catalog?.releaseId),mode,count:state.selectedCount==='all'?'all':count,order};
   }
@@ -1381,8 +1376,7 @@
         state.guestMode=!hasAuthenticatedUser();
         if(state.guestMode){$('practiceFavoriteBtn').hidden=true;$('practiceMenuSaveBtn').hidden=true}
         state.session=null;state.report=null;state.saves=null;$('practiceSettlementRetry').hidden=true;
-        state.mode=mode==='scholar'?'scholar':mode==='practice'?'practice':'challenge';document.body.dataset.practiceMode=state.mode;state.order=dom.orderInputs.find(input=>input.checked)?.value||'paper';
-        if(state.order==='random')questions=shuffle(questions);
+        state.mode=mode==='scholar'?'scholar':mode==='practice'?'practice':'challenge';document.body.dataset.practiceMode=state.mode;state.order='paper';
         if(state.retiredNavigation)questions=prioritizeRetiredQuestion(questions,state.retiredNavigation.questionId);
         state.questions=questions.slice(0,count);state.pendingSelections={};state.pendingMatches={};
         state.markedQuestions=new Set();state.showAnswers=false;state.instantFeedback=true;
@@ -1403,9 +1397,9 @@
   async function startAgain(){
     const settings=state.lastSettings;if(!settings){showLobby();return}
     if(settings.mode!=='revenge'){try{if(!await ensureSelectedPaper(settings.paperId)){showToast('这份试卷已下架，请返回大厅重新选择。');return}}catch(error){showToast('试卷读取失败，请重试。');return}}
-    state.selectedPaperId=settings.paperId;state.selectedCount=settings.countChoice??(settings.count>COUNTS[COUNTS.length-1]||settings.count===Number(selectedRelease()?.questionCount)?'all':settings.count);state.order=settings.order;
+    state.selectedPaperId=settings.paperId;state.selectedCount=settings.countChoice??(settings.count>COUNTS[COUNTS.length-1]||settings.count===Number(selectedRelease()?.questionCount)?'all':settings.count);state.order='paper';
     if(settings.mode==='revenge'){state.revengeSelectedCount=settings.count;startPractice('revenge');return}
-    if(dom.paperSelect)dom.paperSelect.value=settings.paperId;dom.countInputs.forEach(input=>input.checked=(input.value==='all'?'all':Number(input.value))===state.selectedCount);dom.orderInputs.forEach(input=>input.checked=input.value===settings.order);
+    if(dom.paperSelect)dom.paperSelect.value=settings.paperId;dom.countInputs.forEach(input=>input.checked=(input.value==='all'?'all':Number(input.value))===state.selectedCount);
     startPractice(settings.mode);
   }
   function openExitConfirm(){if(!state.active)return;if(state.mode==='practice')clearFeedbackTimer();if(dom.saveExitBtn)dom.saveExitBtn.hidden=!!state.guestMode;dom.exitConfirm.hidden=false;dom.exitConfirm.setAttribute('aria-hidden','false')}
@@ -1715,15 +1709,11 @@
     return '<polygon points="'+points.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')+' '+(width-pad)+','+(height-pad)+' '+pad+','+(height-pad)+'" fill="rgba(109,40,217,.08)"/><polyline points="'+polyline+'"/>'+circles;
   }
   let experienceRequest=0,experienceReady=false;
-  function positionExperiencePanel(){
-    const panel=$('practiceExpPanel');if(panel){panel.style.left='';panel.style.top=''}
-  }
   function refreshExperiencePanel(){
-    const panel=$('practiceExpPanel'),fab=$('practiceExpFab');
+    const panel=$('practiceExpPanel');
     if(!panel)return;
     const request=++experienceRequest,owner=global.KGAuthCore?.currentUser?.()?.username;
-    experienceReady=false;panel.hidden=true;if(fab){fab.hidden=true;fab.setAttribute('aria-expanded','false')}
-    document.body.classList.remove('is-exp-panel-open');
+    experienceReady=false;panel.hidden=true;
     for(const id of ['practiceExpTotal','practiceExpWeek']){const value=$(id);if(value)value.textContent='0'}
     for(const id of ['practiceExpChart','practiceExpChartX']){const value=$(id);if(value)value.innerHTML=''}
     if(!owner)return;
@@ -1741,14 +1731,8 @@
         const label=Number.isNaN(parsed.getTime())?day.date.slice(5):WEEKDAY_LABELS[parsed.getDay()];
         return '<span>'+escapeHTML(label)+'</span>';
       }).join('');
-      const compact=global.matchMedia?.('(max-width:900px)').matches;
-      positionExperiencePanel();
-      if(fab){
-        fab.hidden=false;
-        fab.setAttribute('aria-expanded',String(document.body.classList.contains('is-exp-panel-open')));
-      }
-      panel.hidden=compact?!document.body.classList.contains('is-exp-panel-open'):false;
-    }).catch(()=>{if(request!==experienceRequest)return;panel.hidden=true;if(fab)fab.hidden=true});
+      panel.hidden=false;
+    }).catch(()=>{if(request!==experienceRequest)return;panel.hidden=true});
   }
   function showLobby(){state.historyController?.reset();state.completed=false;state.guestMode=false;if(dom.guestGuide)dom.guestGuide.hidden=true;$('practiceFavoriteBtn').hidden=false;$('practiceMenuSaveBtn').hidden=false;state.reviewing=false;clearTimers();setConflictVisible(false);document.body.classList.remove('is-practice-review');if(dom.reviewBackBtn)dom.reviewBackBtn.hidden=true;hideStreakPop();hideRemediation();clearVerification();setDangerVignette(0);delete document.body.dataset.practiceMode;setView('lobby');syncLobby();refreshExperiencePanel();state.lobbyDashboard?.refresh()}
   function bind(){
@@ -1764,15 +1748,6 @@
     dom.librarySearch?.addEventListener('input',()=>{state.librarySearch=dom.librarySearch.value;global.clearTimeout(catalogSearchTimer);catalogSearchTimer=global.setTimeout(()=>queryPaperCatalog(),180)});
     dom.libraryClear?.addEventListener('click',()=>{state.librarySearch='';state.libraryFilter='all';if(dom.librarySearch)dom.librarySearch.value='';void queryPaperCatalog()});
     $('practiceHallCategories')?.addEventListener('click',event=>{const button=event.target.closest('[data-hall-cat]');if(button)global.KGPracticeHallCatalog?.setCategory(button.dataset.hallCat)});
-    const sidebarRail=$('practiceLobbySidebar');
-    const railToggle=$('practiceRailToggle');
-    if(sidebarRail&&railToggle){
-      const setRailOpen=open=>{sidebarRail.classList.toggle('is-open',open);railToggle.classList.toggle('is-open',open);railToggle.setAttribute('aria-expanded',String(open))};
-      railToggle.addEventListener('click',event=>{event.stopPropagation();setRailOpen(!sidebarRail.classList.contains('is-open'))});
-      sidebarRail.querySelectorAll('a,button').forEach(item=>item.addEventListener('click',()=>setRailOpen(false)));
-      document.addEventListener('click',event=>{if(sidebarRail.classList.contains('is-open')&&!sidebarRail.contains(event.target)&&!railToggle.contains(event.target))setRailOpen(false)});
-      document.addEventListener('keydown',event=>{if(event.key==='Escape'&&sidebarRail.classList.contains('is-open'))setRailOpen(false)});
-    }
     $('practiceHallPaperList')?.addEventListener('click',event=>{
       const start=event.target.closest('[data-hall-start]');
       if(start){const paperId=start.dataset.hallStart||'';if(state.selectedPaperId!==paperId)selectPaper(paperId);startPractice('practice');return}
@@ -1795,16 +1770,8 @@
         await renderFavorites();
       }catch(error){showToast(text(error.message)==='UNAUTHENTICATED'?'请先登录':(error.message||'操作失败，请稍后重试。'))}
     });
-    // 经验面板：窄屏 FAB 展开/收起；窗口尺寸变化时重算显示模式
-    const expFab=$('practiceExpFab');
-    expFab?.addEventListener('click',()=>{
-      if(!experienceReady)return;
-      const open=document.body.classList.toggle('is-exp-panel-open');
-      expFab.setAttribute('aria-expanded',String(open));
-      const panel=$('practiceExpPanel');
-      if(panel)panel.hidden=!open;
-    });
-    global.addEventListener('resize',()=>{if(document.body.dataset.practiceView==='lobby'){positionExperiencePanel();const panel=$('practiceExpPanel');if(panel)panel.hidden=!experienceReady|| (global.matchMedia?.('(max-width:900px)').matches?!document.body.classList.contains('is-exp-panel-open'):false)};fitHallList()});
+    // 经验面板：随左栏常驻展示，仅窗口尺寸变化时重排试卷列表
+    global.addEventListener('resize',()=>{if(document.body.dataset.practiceView==='lobby')fitHallList()});
     dom.paperDrawer?.addEventListener('click',event=>{if(event.target===dom.paperDrawer)closePaperDrawer()});
     dom.historyDrawer?.addEventListener('click',event=>{if(event.target===dom.historyDrawer)closeHistoryDrawer()});
     dom.countInputs.forEach(input=>input.addEventListener('change',()=>{if(input.checked){state.selectedCount=input.value==='all'?'all':Number(input.value);syncCountOptions();syncResumableButtons()}}));
@@ -1961,7 +1928,7 @@
   function cacheDom(){
     Object.assign(dom,{
       lobby:$('practiceLobby'),game:$('practiceGame'),checkpoint:$('practiceCheckpoint'),result:$('practiceResult'),paperSelect:$('practicePaperSelect'),librarySearch:$('practiceLibrarySearch'),libraryClear:$('practiceLibraryClear'),paperMeta:$('practicePaperMeta'),retiredNotice:$('practiceRetiredModeNotice'),selectedPaperName:$('practiceSelectedPaperName'),paperLibrary:$('practicePaperLibrary'),paperDrawerLibrary:$('practicePaperDrawerLibrary'),filterButtons:[...document.querySelectorAll('[data-paper-filter]')],librarySummary:$('practiceLibrarySummary'),paperDrawerSummary:$('practicePaperDrawerSummary'),libraryMoreBtn:$('practiceLibraryMoreBtn'),paperDrawer:$('practicePaperDrawer'),paperDrawerClose:$('practicePaperDrawerClose'),toast:$('practiceToast'),
-      setupCard:document.querySelector('.practice-setup-card'),modeGrid:document.querySelector('.practice-mode-grid'),empty:$('practiceEmpty'),countInputs:[...document.querySelectorAll('[name="practiceCount"]')],orderInputs:[...document.querySelectorAll('[name="practiceOrder"]')],startButtons:[...document.querySelectorAll('[data-practice-start]')],revengeActiveCount:$('practiceRevengeActiveCount'),revengePendingCount:$('practiceRevengePendingCount'),revengeRemediationCount:$('practiceRevengeRemediationCount'),revengeVerificationCount:$('practiceRevengeVerificationCount'),revengeMasteredCount:$('practiceRevengeMasteredCount'),revengeCountSummary:$('practiceRevengeCountSummary'),revengeCountOptions:$('practiceRevengeCountOptions'),revengeCountOptionList:$('practiceRevengeCountOptionList'),revengeRuleShell:$('practiceRevengeRuleShell'),revengeRuleTrigger:$('practiceRevengeRuleTrigger'),revengeRuleTooltip:$('practiceRevengeRuleTooltip'),
+      setupCard:document.querySelector('.practice-setup-card'),modeGrid:document.querySelector('.practice-mode-grid'),empty:$('practiceEmpty'),countInputs:[...document.querySelectorAll('[name="practiceCount"]')],startButtons:[...document.querySelectorAll('[data-practice-start]')],revengeActiveCount:$('practiceRevengeActiveCount'),revengePendingCount:$('practiceRevengePendingCount'),revengeRemediationCount:$('practiceRevengeRemediationCount'),revengeVerificationCount:$('practiceRevengeVerificationCount'),revengeMasteredCount:$('practiceRevengeMasteredCount'),revengeCountSummary:$('practiceRevengeCountSummary'),revengeCountOptions:$('practiceRevengeCountOptions'),revengeCountOptionList:$('practiceRevengeCountOptionList'),revengeRuleShell:$('practiceRevengeRuleShell'),revengeRuleTrigger:$('practiceRevengeRuleTrigger'),revengeRuleTooltip:$('practiceRevengeRuleTooltip'),
       progressShell:$('practiceProgressShell'),progressBar:$('practiceProgressBar'),questionProgress:$('practiceQuestionProgress'),health:$('practiceHealth'),timer:$('practiceTimer'),timeRow:$('practiceTimeRow'),timeRail:$('practiceTimeRail'),timeBar:$('practiceTimeBar'),timerMs:$('practiceTimerMs'),dangerVignette:$('practiceDangerVignette'),streakPop:$('practiceStreakPop'),feedback:$('practiceFeedback'),sessionConflict:$('practiceSessionConflict'),sessionConflictReload:$('practiceSessionConflictReload'),verificationBanner:$('practiceVerificationBanner'),verificationKnowledge:$('practiceVerificationKnowledge'),verificationMessage:$('practiceVerificationMessage'),questionCard:$('practiceQuestionCard'),questionStem:$('practiceQuestionStem'),previousWrongAnswer:$('practicePreviousWrongAnswer'),previousWrongToggle:$('practicePreviousWrongToggle'),showPreviousWrong:$('practiceShowPreviousWrong'),options:$('practiceOptions'),confirmAnswerBtn:$('practiceConfirmAnswerBtn'),questionNav:$('practiceQuestionNav'),prevBtn:$('practicePrevBtn'),nextBtn:$('practiceNextBtn'),questionPos:$('practiceQuestionPos'),remediationPanel:$('practiceRemediationPanel'),remediationKnowledge:$('practiceRemediationKnowledge'),remediationMessage:$('practiceRemediationMessage'),remediationReviewBtn:$('practiceRemediationReviewBtn'),remediationContinueBtn:$('practiceRemediationContinueBtn'),remediationExplanation:$('practiceRemediationExplanation'),
       exitBtn:$('practiceExitBtn'),reviewBackBtn:$('practiceReviewBackBtn'),exitConfirm:$('practiceExitConfirm'),exitCancel:$('practiceExitCancel'),exitConfirmBtn:$('practiceExitConfirmBtn'),saveExitBtn:$('practiceSaveExitBtn'),abandonBtn:$('practiceAbandonBtn'),answerSheetRoot:$('practiceAnswerSheet'),answerSheetMobileBtn:$('practiceAnswerSheetMobileBtn'),answerSheetMobileCount:document.querySelector('#practiceAnswerSheetMobileBtn span'),answerSheetDrawer:$('practiceAnswerSheetDrawer'),answerSheetDrawerClose:$('practiceAnswerSheetDrawerClose'),submitConfirm:$('practiceSubmitConfirm'),submitMessage:$('practiceSubmitMessage'),submitReturnBtn:$('practiceSubmitReturnBtn'),submitAnywayBtn:$('practiceSubmitAnywayBtn'),checkpointStreak:$('practiceCheckpointStreak'),checkpointExperience:$('practiceCheckpointExperience'),checkpointDuration:$('practiceCheckpointDuration'),checkpointContinue:$('practiceCheckpointContinue'),resultAccuracy:$('practiceResultAccuracy'),resultDuration:$('practiceResultDuration'),resultExperience:$('practiceResultExperience'),challengeOutcome:$('practiceChallengeOutcome'),challengeResult:$('practiceChallengeResult'),challengeDetail:$('practiceChallengeDetail'),guestGuide:$('practiceGuestGuide'),guestLoginBtn:$('practiceGuestLoginBtn'),failBackdrop:$('practiceFailBackdrop'),failLobbyBtn:$('practiceFailLobbyBtn'),failContinueBtn:$('practiceFailContinueBtn'),againBtn:$('practiceAgainBtn'),lobbyBtn:$('practiceLobbyBtn'),historyOpenBtn:$('practiceHistoryOpenBtn'),historyCount:$('practiceHistoryCount'),historyDrawer:$('practiceHistoryDrawer'),historyCloseBtn:$('practiceHistoryCloseBtn'),historySummary:$('practiceHistorySummary'),historyList:$('practiceHistoryList'),historyEmpty:$('practiceHistoryEmpty'),historyMore:$('practiceHistoryLoadMore'),historyStatus:$('practiceHistoryPageStatus'),clearHistoryBtn:$('practiceClearHistoryBtn'),favoritesOpenBtn:$('practiceFavoritesOpenBtn'),favoritesDrawer:$('practiceFavoritesDrawer'),favoritesCloseBtn:$('practiceFavoritesCloseBtn'),favoritesSummary:$('practiceFavoritesSummary'),favoritesList:$('practiceFavoritesList'),favoritesEmpty:$('practiceFavoritesEmpty'),favoriteBtn:$('practiceFavoriteBtn')
     });

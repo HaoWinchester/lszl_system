@@ -1,14 +1,14 @@
 // 做题大厅改版交互控制器：
-// - 头部“练习题量 / 答题顺序”下拉驱动隐藏的单选组（#practiceCountOptions / #practiceOrderOptions），
+// - 头部“练习题量”下拉驱动隐藏的单选组（#practiceCountOptions），
 //   状态仍由 100-practice-mode.js 的 syncCountOptions 等逻辑统一维护，这里只做 UI 代理。
 // - 模式 tab 切换底部操作栏中对应模式的真实 [data-practice-start] 按钮（只有激活模式的按钮可见）。
-// - 底部摘要行同步“模式 · 题量 · 顺序”。
+// - 底部摘要行同步“模式 · 题量”。
 (function(global,document){
   'use strict';
   const tabs=[...document.querySelectorAll('[data-practice-tab]')];
   if(!tabs.length)return;
   const MODE_LABELS={practice:'普通练习',challenge:'挑战模式',scholar:'学霸模式',revenge:'复仇模式'};
-  const shells={count:document.getElementById('practiceCountOptions'),order:document.getElementById('practiceOrderOptions')};
+  const shells={count:document.getElementById('practiceCountOptions')};
   const summary=document.getElementById('practiceActionBarSummary');
   const revengeStrip=document.getElementById('practiceRevengeStrip');
   const lobby=document.getElementById('practiceLobby');
@@ -65,7 +65,7 @@
     const parts=[MODE_LABELS[activeMode]];
     const count=activeMode==='revenge'?'':checkedLabel('practiceCount',shells.count);
     if(count)parts.push(count);
-    parts.push(activeMode==='revenge'?'重练错题':checkedLabel('practiceOrder',shells.order));
+    if(activeMode==='revenge')parts.push('重练错题');
     summary.textContent=parts.join(' · ');
   }
 
@@ -114,9 +114,8 @@
     startButton.click();
   });
   dropdowns.count=makeDropdown('count','practiceCount',shells.count);
-  dropdowns.order=makeDropdown('order','practiceOrder',shells.order);
   setMode('practice');
 
   // 题量下拉的“全部（N 题）”文案等由主逻辑异步更新，兜底轮询保持同步（仅大厅视图时开销极小）。
-  global.setInterval?.(()=>{if(document.body.dataset.practiceView==='lobby'){dropdowns.count?.refresh();dropdowns.order?.refresh();refreshSummary()}},800);
+  global.setInterval?.(()=>{if(document.body.dataset.practiceView==='lobby'){dropdowns.count?.refresh();refreshSummary()}},800);
 })(window,document);

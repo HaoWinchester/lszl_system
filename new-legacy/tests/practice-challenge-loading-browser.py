@@ -158,10 +158,6 @@ with sync_playwright() as playwright:
     page.locator('[data-paper-id="paper-loading"]').first.click()
     page.wait_for_timeout(60)
     assert page.evaluate("window.__expectLearningHidden()")
-    page.locator('[data-config-dropdown="order"]').click()
-    page.locator('[data-config-menu="order"] [data-value="random"]').click()
-    page.wait_for_timeout(40)
-    assert page.evaluate("window.__expectLearningHidden()")
 
     # ---------- key=start（目录读取路径）：从学习记录点击"再练一次"进入练习 ----------
     # 该行 data-history-mode 为 challenge，加载标题与大厅挑战入口一致（复用同一 startPractice）

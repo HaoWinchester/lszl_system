@@ -60,6 +60,7 @@ QUESTION_PREFIXES = (
 )
 DEVICE_PREFERENCE_EXACT_KEYS = {
     "kg_default_entry_mode_v1", "kg_question_language_mode_v1",
+    "kg_question_language_hint_dismissed_v1",
     "kg_global_shortcuts_layout_v1", "kg_global_shortcuts_position_v1",
     "kg_graph_user_preferences_v1", "kg_canvas_view_preferences_v1",
     "kg_graph_recent_colors_v1", "kg_home_interaction_mode_v1",

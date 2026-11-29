@@ -28,7 +28,10 @@ with sync_playwright() as pw:
         original=subprocess.check_output(['git','show','c9388519:frontend/public/new-legacy/practice-mode.html'])
         page.route('**/practice-mode.html',lambda route:route.fulfill(body=original,content_type='text/html'))
     page.goto(BASE+'/practice-mode.html',wait_until='networkidle')
-    assert page.locator('.practice-lobby-sidebar').count()==1,'approved sidebar missing'
+    assert page.locator('.practice-lobby-sidebar').count()==0,'legacy learning-panel sidebar must stay removed'
+    assert page.locator('.practice-rail-toggle').count()==0,'learning-panel toggle must stay removed'
+    assert page.locator('#practiceCountDropdown').count()==1 and page.locator('.practice-config-action').count()==2,'lobby header count dropdown plus history/favorites actions missing'
+    assert page.locator('#practiceExpPanel').count()==1 and page.locator('.practice-hall-aside .practice-exp-panel').count()==1,'XP panel must live under the hall aside'
     assert page.locator('#practiceRecentPanel').count()==1,'actual history preview missing'
     fixture_file=OUT/'fixture.json'
     if fixture_file.exists():fixture=json.loads(fixture_file.read_text())
@@ -65,7 +68,7 @@ with sync_playwright() as pw:
     # Each mode starts and saves through its original API-backed workflow.
     call('delete','/api/v1/learning/practice/sessions')
     for mode in ['practice','challenge','scholar']:
-        choose();page.locator('[data-config-dropdown="count"]').click();page.locator('[data-config-menu="count"] [data-value="20"]').click();page.locator('[data-config-dropdown="order"]').click();page.locator('[data-config-menu="order"] [data-value="random"]').click()
+        choose();page.locator('[data-config-dropdown="count"]').click();page.locator('[data-config-menu="count"] [data-value="20"]').click()
         page.locator('[data-practice-tab="'+mode+'"]').click()
         page.locator('[data-practice-start="'+mode+'"]').click();page.wait_for_function('(mode)=>KGPracticeMode.snapshot().active&&KGPracticeMode.snapshot().mode===mode',arg=mode)
         assert page.evaluate('KGPracticeMode.snapshot().questionCount')==20
@@ -80,8 +83,9 @@ with sync_playwright() as pw:
     for index in range(1,20):
         page.locator('#practiceNextBtn').click();page.wait_for_function('(i)=>KGPracticeMode.snapshot().index===i',arg=index);page.locator('[data-option-id="A"]').click()
     page.wait_for_function('KGPracticeMode.snapshot().view==="result"')
-    page.locator('[data-report-lobby]').click();page.wait_for_function('KGPracticeMode.snapshot().view==="lobby"');page.wait_for_timeout(500)
-    page.locator('[data-recent-report]').click();page.wait_for_function('KGPracticeMode.snapshot().view==="result"');page.locator('[data-report-lobby]').click();checks.append('preview resume, settled report and real favorites')
+    assert page.locator('[data-report-lobby]').count()==2,'report needs lobby buttons at top and bottom'
+    page.locator('[data-report-lobby]').first.click();page.wait_for_function('KGPracticeMode.snapshot().view==="lobby"');page.wait_for_timeout(500)
+    page.locator('[data-recent-report]').click();page.wait_for_function('KGPracticeMode.snapshot().view==="result"');page.locator('[data-report-lobby]').first.click();checks.append('preview resume, settled report and real favorites')
     # Read the actual saved answers through the dashboard API; no successful API mocking.
     dashboard_path='/api/v1/learning/practice/knowledge-dashboard?page=1&pageSize=60'
     saved=call('get',dashboard_path)
@@ -119,7 +123,7 @@ with sync_playwright() as pw:
     # Mobile: no viewport overflow, all four modes and all help/actions remain reachable.
     page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(250)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),page.evaluate('document.documentElement.scrollWidth')
-    page.locator('#practiceExpFab').click();expect(page.locator('#practiceExpPanel')).to_be_visible();page.locator('#practiceExpFab').click();checks.append('390px layout, accessible rules and XP controls')
+    expect(page.locator('.practice-hall-aside .practice-exp-panel')).to_be_visible();checks.append('390px layout, accessible rules and inline XP panel')
     for button in ['#practiceHistoryOpenBtn','#practiceFavoritesOpenBtn']:
         assert page.locator(button+' span').last.is_visible(),button+' mobile navigation label'
     page.evaluate('scrollTo(0,0)');page.screenshot(path=str(OUT/'mobile.png'),full_page=True)

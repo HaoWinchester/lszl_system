@@ -4,6 +4,7 @@
   const EXACT_KEYS = Object.freeze([
     'kg_default_entry_mode_v1',
     'kg_question_language_mode_v1',
+    'kg_question_language_hint_dismissed_v1',
     'kg_global_shortcuts_layout_v1',
     'kg_global_shortcuts_position_v1',
     'kg_graph_user_preferences_v1',

@@ -62,36 +62,8 @@
     </header>
 
     <main class="practice-main">
-      <aside class="practice-lobby-sidebar" id="practiceLobbySidebar" aria-label="学习概览">
-      <aside class="practice-exp-panel" id="practiceExpPanel" hidden aria-label="做题学习经验">
-        <div class="practice-exp-card">
-          <header><h2>本周学习</h2></header>
-          <div class="practice-exp-totals">
-            <div><span>累计经验</span><strong id="practiceExpTotal">0</strong></div>
-            <div><span>本周经验</span><strong id="practiceExpWeek">0</strong></div>
-          </div>
-          <div class="practice-exp-chart" aria-label="最近 7 天每日经验">
-            <svg id="practiceExpChart" viewBox="0 0 236 84" preserveAspectRatio="none" role="img"></svg>
-            <div class="practice-exp-chart-x" id="practiceExpChartX"></div>
-          </div>
-        </div>
-      </aside>
-          <nav class="practice-lobby-head-actions practice-sidebar-nav" id="practiceSidebarNav" aria-label="学习导航">
-            <a class="practice-sidebar-link is-current" href="#practiceLobby"><span data-kg-icon="library" data-kg-icon-size="18" aria-hidden="true"></span>开始练习</a>
-            <button type="button" class="practice-utility-btn" id="practiceHistoryOpenBtn" aria-haspopup="dialog" aria-controls="practiceHistoryDrawer">
-              <span data-kg-icon="history" data-kg-icon-size="18" aria-hidden="true"></span>
-              <span>学习记录</span><em id="practiceHistoryCount" hidden>0</em>
-            </button>
-            <button type="button" class="practice-utility-btn" id="practiceFavoritesOpenBtn" aria-haspopup="dialog" aria-controls="practiceFavoritesDrawer">
-              <span data-kg-icon="star" data-kg-icon-size="18" aria-hidden="true"></span>
-              <span>我的收藏</span>
-            </button>
-          </nav>
-      </aside>
-      <button type="button" class="practice-exp-fab" id="practiceExpFab" hidden aria-expanded="false" aria-controls="practiceExpPanel" aria-label="展开做题经验面板">XP</button>
       <section class="practice-lobby" id="practiceLobby" data-catalog-pending aria-labelledby="practiceLobbyTitle">
         <header class="practice-lobby-head">
-          <button type="button" class="practice-rail-toggle" id="practiceRailToggle" aria-haspopup="true" aria-expanded="false" aria-controls="practiceLobbySidebar"><span data-kg-icon="menu" data-kg-icon-size="15" aria-hidden="true"></span><span>学习面板</span></button>
           <div class="practice-lobby-head-title">
             <h1 id="practiceLobbyTitle">开始练习</h1>
             <p>选择练习模式和试卷，开始答题。</p>
@@ -102,11 +74,14 @@
               <button type="button" class="practice-config-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="practiceCountDropdownLabel practiceCountDropdownValue" data-config-dropdown="count"><span class="practice-config-value" id="practiceCountDropdownValue">全部</span><span class="practice-config-chevron" data-kg-icon="chevron-down" data-kg-icon-size="14" aria-hidden="true"></span></button>
               <div class="practice-config-menu" role="listbox" aria-label="练习题量" hidden data-config-menu="count"></div>
             </div>
-            <div class="practice-config-dropdown" id="practiceOrderDropdown">
-              <span class="practice-config-label" id="practiceOrderDropdownLabel">答题顺序</span>
-              <button type="button" class="practice-config-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="practiceOrderDropdownLabel practiceOrderDropdownValue" data-config-dropdown="order"><span class="practice-config-value" id="practiceOrderDropdownValue">试卷顺序</span><span class="practice-config-chevron" data-kg-icon="chevron-down" data-kg-icon-size="14" aria-hidden="true"></span></button>
-              <div class="practice-config-menu" role="listbox" aria-label="答题顺序" hidden data-config-menu="order"></div>
-            </div>
+            <button type="button" class="practice-config-action" id="practiceHistoryOpenBtn" aria-haspopup="dialog" aria-controls="practiceHistoryDrawer">
+              <span data-kg-icon="history" data-kg-icon-size="16" aria-hidden="true"></span>
+              <span>学习记录</span><em id="practiceHistoryCount" hidden>0</em>
+            </button>
+            <button type="button" class="practice-config-action" id="practiceFavoritesOpenBtn" aria-haspopup="dialog" aria-controls="practiceFavoritesDrawer">
+              <span data-kg-icon="star" data-kg-icon-size="16" aria-hidden="true"></span>
+              <span>我的收藏</span>
+            </button>
           </div>
         </header>
         <p class="practice-feedback" id="practiceRetiredModeNotice" role="status" hidden></p>
@@ -123,6 +98,19 @@
               <div><strong id="practiceHallStatProgress">0%</strong><span>总进度</span></div>
             </div>
             <nav class="practice-hall-cats" id="practiceHallCategories" aria-label="试卷分类"></nav>
+            <aside class="practice-exp-panel" id="practiceExpPanel" hidden aria-label="做题学习经验">
+              <div class="practice-exp-card">
+                <header><h2>本周学习</h2></header>
+                <div class="practice-exp-totals">
+                  <div><span>累计经验</span><strong id="practiceExpTotal">0</strong></div>
+                  <div><span>本周经验</span><strong id="practiceExpWeek">0</strong></div>
+                </div>
+                <div class="practice-exp-chart" aria-label="最近 7 天每日经验">
+                  <svg id="practiceExpChart" viewBox="0 0 236 84" preserveAspectRatio="none" role="img"></svg>
+                  <div class="practice-exp-chart-x" id="practiceExpChartX"></div>
+                </div>
+              </div>
+            </aside>
           </aside>
           <div class="practice-hall-content">
 
@@ -228,13 +216,6 @@
                   </div>
                 </fieldset>
                 <details class="practice-lobby-help practice-coverage-help"><summary aria-label="查看普通练习和进度规则">?</summary><div class="practice-help-content"><strong>普通练习规则</strong><p class="practice-selection-notice" id="practiceCoverageSummary" role="status"></p><p>优先练未做题，不足所选题量时用已做题补足；案例题保留完整。全部做过后进入复习。已练不代表掌握，只统计已保存的有效作答。</p></div></details>
-                <fieldset class="practice-choice-group">
-                  <legend>试卷顺序</legend>
-                  <div class="practice-order-options" id="practiceOrderOptions">
-                    <label><input type="radio" name="practiceOrder" value="paper" checked/><span>试卷顺序</span></label>
-                    <label><input type="radio" name="practiceOrder" value="random"/><span>随机顺序</span></label>
-                  </div>
-                </fieldset>
                 <fieldset class="practice-entry-actions practice-choice-group" aria-label="普通练习操作">
                   <legend class="practice-entry-legend" aria-hidden="true">开始练习</legend>
                 </fieldset>
