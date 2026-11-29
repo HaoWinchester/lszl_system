@@ -24,7 +24,7 @@ const legacyIndexedDbLiteralOwners = Object.freeze({
 const legacyCleanupLiteralOwners = Object.freeze({
   kg_remote_auth_session_v1: new Set(['src/29-auth-core.js']),
 })
-const transientSourceDirectories = new Set(['.pytest_cache', '__pycache__'])
+const transientSourceDirectories = new Set(['.pytest_cache', '__pycache__', 'tests', 'visual-regression'])
 
 function parseArgs(argv) {
   const args = { source: resolve(repoDir, 'new-legacy'), out: resolve(frontendDir, 'public', 'new-legacy') }
