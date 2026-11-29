@@ -220,3 +220,13 @@ def test_orders_and_redeem_codes_survive_fresh_admin_api_reads() -> None:
 
             asyncio.run(cleanup_records())
             admin.request("DELETE", "/api/v1/users/batch", json={"usernames": [username]})
+
+
+def test_system_logs_rejects_invalid_limit() -> None:
+    with TestClient(app) as client:
+        login_admin(client)
+        for limit in (-1, 0, 201):
+            response = client.get("/api/v1/system/logs", params={"limit": limit})
+            assert response.status_code == 422, (limit, response.text)
+        ok = client.get("/api/v1/system/logs", params={"limit": 200})
+        assert ok.status_code == 200, ok.text

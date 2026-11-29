@@ -31,8 +31,8 @@ async def list_files(
     status: str = Query("active"),
     query: str | None = Query(None),
     sort: str = Query("updated"),
-    page: int = 1,
-    page_size: int = 50,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
 ):
     files, total = await file_service.list_files(
         db, user.username, folder_id=folder_id, status=status, query=query, sort=sort, page=page, page_size=page_size
