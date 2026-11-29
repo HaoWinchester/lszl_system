@@ -100,10 +100,13 @@
             <nav class="practice-hall-cats" id="practiceHallCategories" aria-label="试卷分类"></nav>
             <aside class="practice-exp-panel" id="practiceExpPanel" hidden aria-label="做题学习经验">
               <div class="practice-exp-card">
-                <header><h2>本周学习</h2></header>
-                <div class="practice-exp-totals">
-                  <div><span>累计经验</span><strong id="practiceExpTotal">0</strong></div>
-                  <div><span>本周经验</span><strong id="practiceExpWeek">0</strong></div>
+                <header class="practice-exp-head">
+                  <h2>本周学习</h2>
+                  <span class="practice-exp-week-badge" id="practiceExpWeekBadge" aria-label="本周获得经验">本周 <strong id="practiceExpWeek">+0</strong></span>
+                </header>
+                <div class="practice-exp-total-line">
+                  <span>累计经验</span>
+                  <strong id="practiceExpTotal">0</strong>
                 </div>
                 <div class="practice-exp-chart" aria-label="最近 7 天每日经验">
                   <svg id="practiceExpChart" viewBox="0 0 236 84" preserveAspectRatio="none" role="img"></svg>

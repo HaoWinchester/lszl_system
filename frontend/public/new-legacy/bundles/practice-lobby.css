@@ -5779,16 +5779,17 @@ body.practice-mode-page.is-practice-drawer-open{overflow:hidden}
 /* P4.6 做题经验面板：大厅左栏「知识学习平台」卡片下方常驻展示 */
 body.practice-mode-page:not([data-practice-view="lobby"]) .practice-exp-panel{display:none}
 .practice-exp-card{background:var(--practice-card,#fff);border:1px solid var(--practice-border,#e4e8f0);border-radius:18px;padding:16px 16px 13px;box-shadow:0 10px 30px rgba(15,23,42,.06)}
-.practice-exp-card header span{font-size:10px;font-weight:850;letter-spacing:.16em;color:var(--practice-accent,#6d28d9)}
-.practice-exp-card header h2{margin:5px 0 0;font-size:17px;letter-spacing:-.02em}
-.practice-exp-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
-.practice-exp-totals div{padding:10px 11px;border-radius:12px;background:#f7f8fb}
-.practice-exp-totals span{display:block;font-size:11px;color:var(--practice-muted,#738096);font-weight:750}
-.practice-exp-totals strong{display:block;margin-top:4px;font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.practice-exp-chart{margin-top:2px}
+.practice-exp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.practice-exp-head h2{margin:0;font-size:15px;letter-spacing:-.01em;color:#1d2a44}
+.practice-exp-week-badge{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 10px;border-radius:999px;background:#eef4ff;color:#2563eb;font-size:11.5px;font-weight:800;white-space:nowrap}
+.practice-exp-week-badge strong{font-weight:900;font-variant-numeric:tabular-nums}
+.practice-exp-total-line{display:flex;align-items:baseline;gap:8px;margin:10px 0 8px}
+.practice-exp-total-line span{font-size:12px;color:#64748b;font-weight:650}
+.practice-exp-total-line strong{font-size:28px;font-weight:900;color:#111a2c;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.practice-exp-chart{margin-top:0}
 .practice-exp-chart svg{display:block;width:100%;height:84px}
-.practice-exp-chart polyline{fill:none;stroke:var(--practice-accent,#6d28d9);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.practice-exp-chart circle{fill:var(--practice-accent,#6d28d9)}
+.practice-exp-chart rect{transition:fill .15s ease}
+.practice-exp-chart rect:hover{fill:#2563eb}
 .practice-exp-chart-x{display:flex;justify-content:space-between;margin-top:4px;font-size:9px;color:var(--practice-muted,#738096);font-weight:700}
 .practice-exp-note{margin:10px 0 0;color:var(--practice-muted,#738096);font-size:10.5px;line-height:1.5}
 
@@ -6236,17 +6237,12 @@ body.practice-mode-page[data-learning-skin][data-practice-view="lobby"]{
 #practiceLobby .practice-lobby-head p{display:block}
 
 /* —— 知识学习平台卡片下方：本周学习经验 —— */
-.practice-hall-aside .practice-exp-panel{border-top:1px solid var(--practice-border);padding-top:12px}
+.practice-hall-aside .practice-exp-panel{border-top:1px solid var(--practice-border);padding-top:14px;margin-top:2px}
 .practice-hall-aside .practice-exp-panel[hidden]{display:none}
 .practice-hall-aside .practice-exp-card{background:transparent;border:0;padding:0;box-shadow:none}
-.practice-hall-aside .practice-exp-card h2{font-size:14px;color:#33415c}
-.practice-hall-aside .practice-exp-totals{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.practice-hall-aside .practice-exp-totals div:first-child{order:2;align-items:flex-end}
-.practice-hall-aside .practice-exp-totals div:first-child strong{font-size:20px;color:#33415c}
-.practice-hall-aside .practice-exp-totals div:last-child{order:1;text-align:left}
-.practice-hall-aside .practice-exp-totals div:last-child strong{font-size:36px;color:#111a2c}
-.practice-hall-aside .practice-exp-chart polyline{stroke:#2563eb}
-.practice-hall-aside .practice-exp-chart circle{fill:#2563eb}
+.practice-hall-aside .practice-exp-head h2{font-size:14px;color:#33415c}
+.practice-hall-aside .practice-exp-week-badge{height:22px;font-size:11px}
+.practice-hall-aside .practice-exp-total-line strong{font-size:30px;color:#111a2c}
 
 /* —— 头部：大标题 + 右侧配置下拉 —— */
 #practiceLobby .practice-lobby-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 22px}

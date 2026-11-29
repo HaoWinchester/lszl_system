@@ -1,11 +1,11 @@
 <!doctype html>
-<html data-release="v9.0-p4.1.510" lang="zh-CN">
+<html data-release="v9.0-p4.1.511" lang="zh-CN">
 <head>
-<link rel="icon" type="image/jpeg" href="/assets/logo.jpg?v=v9.0-p4.1.510">
-<meta name="kg-practice-bundle-version" content="v9.0-p4.1.510">
-<script type="application/json" id="kg-page-features">{"auth":{"depends":[],"scripts":["bundles/practice-auth.js?v=v9.0-p4.1.510"],"styles":[]},"account":{"depends":["auth"],"scripts":["bundles/practice-account.js?v=v9.0-p4.1.510"],"styles":[]},"question":{"depends":[],"scripts":["bundles/practice-question.js?v=v9.0-p4.1.510"],"styles":[]},"community":{"depends":["question"],"scripts":["bundles/practice-community.js?v=v9.0-p4.1.510"],"styles":[]},"answer":{"depends":["community"],"scripts":["bundles/practice-answer.js?v=v9.0-p4.1.510"],"styles":[]},"report":{"depends":[],"scripts":["bundles/practice-report.js?v=v9.0-p4.1.510"],"styles":[]},"knowledge":{"depends":[],"scripts":["bundles/practice-knowledge.js?v=v9.0-p4.1.510"],"styles":[]},"history":{"depends":[],"scripts":["bundles/practice-history.js?v=v9.0-p4.1.510"],"styles":[]}}</script>
-<script src="bundles/practice-prelude.js?v=v9.0-p4.1.510"></script>
-<script defer src="bundles/practice-lobby.js?v=v9.0-p4.1.510"></script><!-- kg-teaching-content-sync:generated -->
+<link rel="icon" type="image/jpeg" href="/assets/logo.jpg?v=v9.0-p4.1.511">
+<meta name="kg-practice-bundle-version" content="v9.0-p4.1.511">
+<script type="application/json" id="kg-page-features">{"auth":{"depends":[],"scripts":["bundles/practice-auth.js?v=v9.0-p4.1.511"],"styles":[]},"account":{"depends":["auth"],"scripts":["bundles/practice-account.js?v=v9.0-p4.1.511"],"styles":[]},"question":{"depends":[],"scripts":["bundles/practice-question.js?v=v9.0-p4.1.511"],"styles":[]},"community":{"depends":["question"],"scripts":["bundles/practice-community.js?v=v9.0-p4.1.511"],"styles":[]},"answer":{"depends":["community"],"scripts":["bundles/practice-answer.js?v=v9.0-p4.1.511"],"styles":[]},"report":{"depends":[],"scripts":["bundles/practice-report.js?v=v9.0-p4.1.511"],"styles":[]},"knowledge":{"depends":[],"scripts":["bundles/practice-knowledge.js?v=v9.0-p4.1.511"],"styles":[]},"history":{"depends":[],"scripts":["bundles/practice-history.js?v=v9.0-p4.1.511"],"styles":[]}}</script>
+<script src="bundles/practice-prelude.js?v=v9.0-p4.1.511"></script>
+<script defer src="bundles/practice-lobby.js?v=v9.0-p4.1.511"></script><!-- kg-teaching-content-sync:generated -->
 <!-- kg-direct-bootstrap-anchor -->
 <!-- kg-runtime:generated -->
 <!-- kg-auth-session:generated -->
@@ -14,7 +14,7 @@
 <!-- kg-direct-entry:generated -->
 <!-- kg-feature-usage-clock:generated -->
 <!-- kg-feature-analytics:generated -->
-<link rel="stylesheet" href="bundles/practice-lobby.css?v=v9.0-p4.1.510">
+<link rel="stylesheet" href="bundles/practice-lobby.css?v=v9.0-p4.1.511">
 
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
@@ -114,10 +114,13 @@
             <nav class="practice-hall-cats" id="practiceHallCategories" aria-label="试卷分类"></nav>
             <aside class="practice-exp-panel" id="practiceExpPanel" hidden aria-label="做题学习经验">
               <div class="practice-exp-card">
-                <header><h2>本周学习</h2></header>
-                <div class="practice-exp-totals">
-                  <div><span>累计经验</span><strong id="practiceExpTotal">0</strong></div>
-                  <div><span>本周经验</span><strong id="practiceExpWeek">0</strong></div>
+                <header class="practice-exp-head">
+                  <h2>本周学习</h2>
+                  <span class="practice-exp-week-badge" id="practiceExpWeekBadge" aria-label="本周获得经验">本周 <strong id="practiceExpWeek">+0</strong></span>
+                </header>
+                <div class="practice-exp-total-line">
+                  <span>累计经验</span>
+                  <strong id="practiceExpTotal">0</strong>
                 </div>
                 <div class="practice-exp-chart" aria-label="最近 7 天每日经验">
                   <svg id="practiceExpChart" viewBox="0 0 236 84" preserveAspectRatio="none" role="img"></svg>

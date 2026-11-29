@@ -1697,16 +1697,19 @@
   function expChartMarkup(daily){
     const values=daily.map(day=>Number(day.experience)||0);
     const max=Math.max(10,...values);
-    const width=236,height=84,pad=6;
-    const stepX=values.length>1?(width-pad*2)/(values.length-1):0;
-    const points=values.map((value,index)=>({
-      x:pad+index*stepX,
-      y:height-pad-(value/max)*(height-pad*2)
-    }));
-    const polyline=points.map(point=>point.x.toFixed(1)+','+point.y.toFixed(1)).join(' ');
-    const circles=points.map((point,index)=>'<circle cx="'+point.x.toFixed(1)+'" cy="'+point.y.toFixed(1)+'" r="2.6"><title>'+(daily[index].date.slice(5))+' · '+values[index]+' 经验</title></circle>').join('');
-    const area='M'+pad+','+(height-pad)+' L'+polyline.replace(/ /g,' L')+' L'+(width-pad)+','+(height-pad)+' Z';
-    return '<polygon points="'+points.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')+' '+(width-pad)+','+(height-pad)+' '+pad+','+(height-pad)+'" fill="rgba(109,40,217,.08)"/><polyline points="'+polyline+'"/>'+circles;
+    const width=236,height=84,padX=4,padBottom=6,gap=8,chartTop=4;
+    const count=Math.max(values.length,1);
+    const slot=(width-padX*2)/count;
+    const barW=Math.min(20,slot-gap);
+    const base=height-padBottom;
+    const usable=base-chartTop;
+    return values.map((value,index)=>{
+      const h=value>0?Math.max(5,Math.round(value/max*usable)):3;
+      const x=padX+index*slot+(slot-barW)/2;
+      const y=base-h;
+      const fill=value>0?(index===values.length-1?'#2563eb':'#b6ccf8'):'#e8edf5';
+      return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+fill+'"><title>'+(daily[index].date.slice(5))+' · '+values[index]+' 经验</title></rect>';
+    }).join('');
   }
   let experienceRequest=0,experienceReady=false;
   function refreshExperiencePanel(){
@@ -1714,7 +1717,8 @@
     if(!panel)return;
     const request=++experienceRequest,owner=global.KGAuthCore?.currentUser?.()?.username;
     experienceReady=false;panel.hidden=true;
-    for(const id of ['practiceExpTotal','practiceExpWeek']){const value=$(id);if(value)value.textContent='0'}
+    const totalReset=$('practiceExpTotal');if(totalReset)totalReset.textContent='0';
+    const weekReset=$('practiceExpWeek');if(weekReset)weekReset.textContent='+0';
     for(const id of ['practiceExpChart','practiceExpChartX']){const value=$(id);if(value)value.innerHTML=''}
     if(!owner)return;
     fetch('/api/v1/learning/practice/experience-summary',{credentials:'include'}).then(r=>{if(!r.ok)throw new Error('xp summary '+r.status);return r.json()}).then(data=>{
@@ -1722,7 +1726,7 @@
       experienceReady=true;
       const total=$('practiceExpTotal'),week=$('practiceExpWeek'),chart=$('practiceExpChart'),chartX=$('practiceExpChartX');
       if(total)total.textContent=String(Number(data.totalExperience)||0);
-      if(week)week.textContent=String(Number(data.weekExperience)||0);
+      if(week)week.textContent='+'+String(Number(data.weekExperience)||0);
       const daily=Array.isArray(data.daily)?data.daily.slice(-7):[];
       if(chart)chart.innerHTML=daily.length?expChartMarkup(daily):'';
       const WEEKDAY_LABELS=['周日','周一','周二','周三','周四','周五','周六'];
