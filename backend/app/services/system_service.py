@@ -389,3 +389,29 @@ async def set_promotion_activity(db: AsyncSession, patch: dict) -> dict:
         db.add(SystemSetting(key="promotion_activity", value=value))
     await db.commit()
     return value
+
+
+# ---------- 做题大厅"最新"试卷名单（KV 名单制，改名单改数据不发版）----------
+async def get_latest_paper_names(db: AsyncSession) -> list[str]:
+    s = await _get_setting(db, "latest_paper_names")
+    stored = s.value if s else None
+    if not isinstance(stored, list):
+        return []
+    return [str(name) for name in stored if str(name).strip()]
+
+
+async def set_latest_paper_names(db: AsyncSession, names) -> list[str]:
+    if not isinstance(names, list):
+        raise ValueError("名单必须是字符串数组")
+    cleaned: list[str] = []
+    for item in names:
+        name = str(item).strip()
+        if name and name not in cleaned:
+            cleaned.append(name)
+    s = await _get_setting(db, "latest_paper_names")
+    if s:
+        s.value = cleaned
+    else:
+        db.add(SystemSetting(key="latest_paper_names", value=cleaned))
+    await db.commit()
+    return cleaned

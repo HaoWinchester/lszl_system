@@ -230,3 +230,29 @@ def test_system_logs_rejects_invalid_limit() -> None:
             assert response.status_code == 422, (limit, response.text)
         ok = client.get("/api/v1/system/logs", params={"limit": 200})
         assert ok.status_code == 200, ok.text
+
+
+def test_latest_papers_public_read_and_admin_write() -> None:
+    with TestClient(app) as client:
+        original = client.get("/api/v1/system/latest-papers").json()["names"]
+        try:
+            assert client.get("/api/v1/system/latest-papers").status_code == 200
+
+            anon = client.put("/api/v1/system/latest-papers", json={"names": ["X"]})
+            assert anon.status_code in (401, 403)
+
+            login_admin(client)
+            saved = client.put(
+                "/api/v1/system/latest-papers",
+                json={"names": [" 12月新题模考卷(一) ", "12月新题模考卷(二)", "12月新题模考卷(一)", "", "  "]},
+            )
+            assert saved.status_code == 200, saved.text
+            assert saved.json()["names"] == ["12月新题模考卷(一)", "12月新题模考卷(二)"]
+
+            reloaded = client.get("/api/v1/system/latest-papers").json()["names"]
+            assert reloaded == ["12月新题模考卷(一)", "12月新题模考卷(二)"]
+
+            bad = client.put("/api/v1/system/latest-papers", json={"names": "卷一"})
+            assert bad.status_code == 400
+        finally:
+            client.put("/api/v1/system/latest-papers", json={"names": original})

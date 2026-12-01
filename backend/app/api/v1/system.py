@@ -113,6 +113,21 @@ async def update_promotion_activity(body: dict, db: DB, _: AdminUser):
     return {"config": config}
 
 
+# ---------- 做题大厅"最新"试卷名单（公开读：大厅游客可见；写仅管理员）----------
+@router.get("/latest-papers")
+async def latest_papers(db: DB):
+    return {"names": await system_service.get_latest_paper_names(db)}
+
+
+@router.put("/latest-papers")
+async def update_latest_papers(body: dict, db: DB, _: AdminUser):
+    try:
+        names = await system_service.set_latest_paper_names(db, body.get("names"))
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    return {"names": names}
+
+
 # ---------- 操作日志 ----------
 @router.get("/logs")
 async def logs(db: DB, _: AdminUser, limit: int = Query(100, ge=1, le=200)):
