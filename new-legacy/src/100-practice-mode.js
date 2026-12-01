@@ -1543,7 +1543,7 @@
     const access=paperAccess(row),vip=row.accessPolicy?.accessLevel==='member',selected=row.id===state.selectedPaperId,mustDo=isMustDoPaper(row.name);
     const coverage=paperCoverage(row),ratio=coverage?.totalCount>0?Math.max(0,Math.min(100,Number(coverage.completedCount)/Number(coverage.totalCount)*100))||0:0;
     const headBadges=(mustDo?mustDoBadge():'')+(vip?vipBadge():'<span class="practice-paper-free">免费</span>');
-    return `<button type="button" class="practice-paper-card ${selected?'is-selected':''} ${!access.allowed?'is-locked':''} ${mustDo?'has-must':''}" data-paper-id="${escapeHTML(row.id)}" aria-pressed="${selected}"><div class="practice-paper-card-head"><span class="practice-paper-subject">${escapeHTML(row.subject||'综合')}</span><span class="practice-paper-headbadges">${headBadges}</span></div>${paperThumbMarkup(row)}<h2><span class="practice-paper-name">${escapeHTML(row.name)}${global.KGPaperPresentation?.isRecentPublication(row)?'<span class="practice-paper-latest" aria-label="三天内发布的最新试卷">最新</span>':''}</span></h2><p class="practice-paper-desc">${escapeHTML(row.description||'已发布练习试卷')}</p><div class="practice-paper-progress" style="--paper-progress:${ratio}%" aria-hidden="true"><span></span></div><p class="practice-paper-coverage">${escapeHTML(coverageText(row))}</p></button>`;
+    return `<button type="button" class="practice-paper-card ${selected?'is-selected':''} ${!access.allowed?'is-locked':''} ${mustDo?'has-must':''}" data-paper-id="${escapeHTML(row.id)}" aria-pressed="${selected}"><div class="practice-paper-card-head"><span class="practice-paper-subject">${escapeHTML(row.subject||'综合')}</span><span class="practice-paper-headbadges">${headBadges}</span></div>${paperThumbMarkup(row)}<h2><span class="practice-paper-name">${escapeHTML(row.name)}${global.KGPaperPresentation?.isRecentPublication(row)?'<span class="practice-paper-latest" aria-label="最新试卷">最新</span>':''}</span></h2><p class="practice-paper-desc">${escapeHTML(row.description||'已发布练习试卷')}</p><div class="practice-paper-progress" style="--paper-progress:${ratio}%" aria-hidden="true"><span></span></div><p class="practice-paper-coverage">${escapeHTML(coverageText(row))}</p></button>`;
   }
   function syncSelectedPaperCards(){
     document.querySelectorAll('[data-paper-id]').forEach(button=>{const selected=button.dataset.paperId===state.selectedPaperId;button.classList.toggle('is-selected',selected);button.setAttribute('aria-pressed',String(selected))});
@@ -1652,7 +1652,16 @@
     for(const root of [dom.paperLibrary,dom.paperDrawerLibrary])root?.querySelector('[data-retry-paper-catalog]')?.addEventListener('click',()=>{void global.KGPaperReleaseApi.reload().catch(()=>{});});
     if(dom.librarySummary)dom.librarySummary.textContent=status==='loading'?'正在读取试卷…':status==='error'?'试卷读取失败':rows.length?`${page?.total??rows.length} 份可选试卷 · 滑动到底自动加载`:'当前筛选下暂无试卷';
     if(dom.paperDrawerSummary)dom.paperDrawerSummary.textContent=status==='loading'?'正在读取试卷…':status==='error'?'试卷读取失败':rows.length?`已载入 ${rows.length} / ${page?.total??rows.length} 份已发布试卷`:'当前筛选下暂无试卷';
-    if(status!=='loading')renderHallCatalog(rows);
+    if(status!=='loading'){renderHallCatalog(rows);ensureLatestPapers();}
+  }
+  // "最新"名单存后端 KV：首渲染后拉一次，名单有变再重渲染一次（期间渲染不亮标）。
+  let latestPapersRequested=false;
+  function ensureLatestPapers(){
+    if(latestPapersRequested)return;
+    const loader=global.KGPaperPresentation?.loadLatestPapers;
+    if(!loader)return;
+    latestPapersRequested=true;
+    Promise.resolve(loader()).then(changed=>{if(changed&&catalogStatus()!=='loading')renderPaperLibrary()}).catch(()=>{});
   }
   function syncLobby(){
     // 练习模式不依赖题库目录，试卷数据已包含题目快照
