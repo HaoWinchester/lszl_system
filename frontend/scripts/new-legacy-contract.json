@@ -229,7 +229,8 @@
       "kg_training_workspace_layout_v1",
       "__kg_admin_repository_probe__",
       "__kg_teaching_content_sync_v1__",
-      "kg_practice_auto_explanation_v1"
+      "kg_practice_auto_explanation_v1",
+      "kg_practice_instant_feedback_v1"
     ]
   },
   "allowedPersistentStorage": {

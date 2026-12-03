@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.516",
-  "toVersion": "v9.0-p4.1.517",
+  "fromVersion": "v9.0-p4.1.518",
+  "toVersion": "v9.0-p4.1.519",
   "changes": {
     "added": [],
     "changed": [
-      "VERSION"
+      "VERSION",
+      "src/100-practice-mode.js"
     ],
     "removed": []
   },

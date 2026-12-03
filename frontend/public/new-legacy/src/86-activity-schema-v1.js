@@ -63,6 +63,12 @@
   function setPracticeAutoExplain(enabled){
     try{global.localStorage?.setItem('kg_practice_auto_explanation_v1',enabled?'1':'0')}catch(error){}
   }
+  function getPracticeInstantFeedback(){
+    try{const value=global.localStorage?.getItem('kg_practice_instant_feedback_v1');return value===null?true:value==='1'}catch(error){return true}
+  }
+  function setPracticeInstantFeedback(enabled){
+    try{global.localStorage?.setItem('kg_practice_instant_feedback_v1',enabled?'1':'0')}catch(error){}
+  }
   function canonicalType(type){
     const value=String(type||'').trim();
     return TYPE_TO_CANONICAL[value]||(SUPPORTED_TYPES.has(value)?value:value||'unknown');
@@ -680,6 +686,7 @@
     getLanguageMode,
     setLanguageMode,
     getPracticeAutoExplain,setPracticeAutoExplain,
+    getPracticeInstantFeedback,setPracticeInstantFeedback,
     fromLegacy,
     normalizeActivityRecord,
     migrateLibrary,
