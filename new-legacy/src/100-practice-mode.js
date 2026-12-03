@@ -955,7 +955,7 @@
     if(showAnswersToggle)showAnswersToggle.hidden=state.mode!=='practice'||state.reviewing;
     if(showAnswersInput){showAnswersInput.checked=state.showAnswers===true;showAnswersInput.disabled=!modePolicy().showCorrectness;}
     const instantToggle=$('practiceInstantFeedbackToggle'),instantInput=$('practiceInstantFeedback'),hint=$('practiceInstantFeedbackHint');
-    if(instantToggle)instantToggle.hidden=state.mode!=='practice'||state.reviewing;
+    if(instantToggle)instantToggle.hidden=state.reviewing||!['practice','challenge','scholar'].includes(state.mode);
     if(instantInput)instantInput.checked=state.instantFeedback!==false;
     if(hint)hint.hidden=state.mode!=='practice'||state.reviewing||modePolicy().showCorrectness;
     if(dom.previousWrongToggle)dom.previousWrongToggle.hidden=state.mode!=='revenge'||state.reviewing||!!state.verification?.active;
@@ -1102,7 +1102,7 @@
       state.streak=0;hideStreakPop();if(state.mode!=='practice')state.health=Math.max(0,state.health-1);
       if(state.mode==='scholar'){
         const after=Math.max(0,remainingSeconds()-20);setScholarSeconds(after>0?after:(state.health>0?40:0));
-        showFeedback('错误 · -20 秒 · -1 ♥','danger');
+        if(modePolicy().showCorrectness)showFeedback('错误 · -20 秒 · -1 ♥','danger');
       }else if(modePolicy().showCorrectness)showFeedback(state.mode==='practice'?'回答错误':'失误 · -1 ♥','danger');
     }
     renderHealth();
