@@ -22,7 +22,7 @@
     remediationPending:false,verification:null,entryStartingMode:'',revengeRulePinned:false,showPreviousWrong:true,
     session:null,report:null,reviewing:false,answerSheet:null,pendingSelections:{},pendingMatches:{},casePositions:{},submitting:false,pendingRequestKey:'',resumeLookupToken:0,
     draft:null,saveError:false,coverageOverrides:{},reportNextPractice:null,revengeState:null,saves:null,reconciling:false,paperProgress:null,revengeSummary:null,guestMode:false,
-    markedQuestions:new Set(),showAnswers:false,instantFeedback:true
+    markedQuestions:new Set(),showAnswers:false,instantFeedback:global.KGActivitySchemaV1?.getPracticeInstantFeedback?.()!==false
   };
 
   function clone(value){try{return JSON.parse(JSON.stringify(value))}catch(error){return value}}
@@ -630,7 +630,7 @@
         if(reportOwner!==global.KGAuthCore?.currentUser?.()?.username)return false;
         state.selectedPaperId=session.paperId;
         state.session=normalizedSession(session);state.questions=sessionQuestions(state.session);state.report=clone(report);state.mode=session.mode;state.active=false;state.reviewing=false;state.lastSettings={paperId:session.paperId,count:state.questions.length,order:text(session.runtimeState?.order||'paper'),mode:session.mode};
-        state.markedQuestions=new Set();state.showAnswers=false;state.instantFeedback=true;
+        state.markedQuestions=new Set();state.showAnswers=false;state.instantFeedback=global.KGActivitySchemaV1?.getPracticeInstantFeedback?.()!==false;
         closeHistoryDrawer();renderFrozenReport();setView('result');return true;
       }catch(error){showToast('成绩报告暂时无法打开，请稍后重试。');return false}
     });
@@ -955,7 +955,7 @@
     if(showAnswersToggle)showAnswersToggle.hidden=state.mode!=='practice'||state.reviewing;
     if(showAnswersInput){showAnswersInput.checked=state.showAnswers===true;showAnswersInput.disabled=!modePolicy().showCorrectness;}
     const instantToggle=$('practiceInstantFeedbackToggle'),instantInput=$('practiceInstantFeedback'),hint=$('practiceInstantFeedbackHint');
-    if(instantToggle)instantToggle.hidden=state.mode!=='practice'||state.reviewing;
+    if(instantToggle)instantToggle.hidden=state.reviewing||!['practice','challenge','scholar'].includes(state.mode);
     if(instantInput)instantInput.checked=state.instantFeedback!==false;
     if(hint)hint.hidden=state.mode!=='practice'||state.reviewing||modePolicy().showCorrectness;
     if(dom.previousWrongToggle)dom.previousWrongToggle.hidden=state.mode!=='revenge'||state.reviewing||!!state.verification?.active;
@@ -1102,7 +1102,7 @@
       state.streak=0;hideStreakPop();if(state.mode!=='practice')state.health=Math.max(0,state.health-1);
       if(state.mode==='scholar'){
         const after=Math.max(0,remainingSeconds()-20);setScholarSeconds(after>0?after:(state.health>0?40:0));
-        showFeedback('错误 · -20 秒 · -1 ♥','danger');
+        if(modePolicy().showCorrectness)showFeedback('错误 · -20 秒 · -1 ♥','danger');
       }else if(modePolicy().showCorrectness)showFeedback(state.mode==='practice'?'回答错误':'失误 · -1 ♥','danger');
     }
     renderHealth();
@@ -1293,7 +1293,8 @@
     state.pendingSelections=clone(runtime.pendingSelections||{});state.pendingMatches=clone(runtime.pendingMatches||{});
     state.markedQuestions=new Set(Array.isArray(runtime.markedQuestionIds)?runtime.markedQuestionIds.map(text):[]);
     state.showAnswers=state.mode==='practice'&&runtime.showAnswers===true;
-    state.instantFeedback=runtime.instantFeedback!==false;
+    // 关闭"实时显示对错"是设备级偏好：本地偏好优先，快照仅在偏好不存在时兜底。
+    state.instantFeedback=global.KGActivitySchemaV1?.getPracticeInstantFeedback?.()!==false;
     // 服务端已冻结题序；题目、答题卡和 currentIndex 共用该顺序，不能再次洗牌。
     state.order=['paper','random'].includes(runtime.order)?runtime.order:(state.order||'paper');
     state.index=Math.max(0,Math.min(state.questions.length-1,Number(runtime.currentIndex)||0));
@@ -1379,7 +1380,7 @@
         state.mode=mode==='scholar'?'scholar':mode==='practice'?'practice':'challenge';document.body.dataset.practiceMode=state.mode;state.order='paper';
         if(state.retiredNavigation)questions=prioritizeRetiredQuestion(questions,state.retiredNavigation.questionId);
         state.questions=questions.slice(0,count);state.pendingSelections={};state.pendingMatches={};
-        state.markedQuestions=new Set();state.showAnswers=false;state.instantFeedback=true;
+        state.markedQuestions=new Set();state.showAnswers=false;state.instantFeedback=global.KGActivitySchemaV1?.getPracticeInstantFeedback?.()!==false;
         state.index=0;state.maxHealth=state.mode==='challenge'?challengeInitialHealth(state.questions.length):state.mode==='scholar'?scholarInitialHealth(state.questions.length):MAX_HEALTH;state.health=state.maxHealth;state.challengeFailedShown=false;state.streak=0;state.maxStreak=0;state.experience=0;state.correct=0;state.answered=0;state.startedAt=Date.now();state.endedAt=0;state.locked=false;state.active=true;state.completed=false;state.abandonedRecorded=false;
         createDraft(null);
         if(state.mode==='challenge'||state.mode==='scholar')showToast('答完全部题目将自动交卷；做错的题（含中途退出时已答的）都会记入复仇模式。');
@@ -1824,7 +1825,7 @@
     const autoExplain=$('practiceAutoExplain');
     autoExplain?.addEventListener('change',()=>{global.KGActivitySchemaV1?.setPracticeAutoExplain?.(autoExplain.checked);renderQuestion()});
     // 显示答案开关（会话态，随保存落库）；标记按钮只改本地状态与答题卡。
-    $('practiceInstantFeedback')?.addEventListener('change',event=>{clearFeedbackTimer();state.instantFeedback=event.target.checked===true;state.sound?.stop();hideStreakPop();state.draft?.markDirty?.();renderQuestion();renderSaveStatus()});
+    $('practiceInstantFeedback')?.addEventListener('change',event=>{clearFeedbackTimer();state.instantFeedback=event.target.checked===true;global.KGActivitySchemaV1?.setPracticeInstantFeedback?.(state.instantFeedback);state.sound?.stop();hideStreakPop();state.draft?.markDirty?.();renderQuestion();renderSaveStatus()});
     $('practiceShowAnswers')?.addEventListener('change',event=>{state.showAnswers=event.target.checked===true;renderQuestion()});
     $('practiceMarkToggle')?.addEventListener('click',()=>toggleQuestionMark());
     // 标记区工具：评论直开底部讨论抽屉；弹幕开关切换本机偏好并同步按钮文案。

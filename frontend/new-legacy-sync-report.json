@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.513",
-  "toVersion": "v9.0-p4.1.514",
+  "fromVersion": "v9.0-p4.1.518",
+  "toVersion": "v9.0-p4.1.519",
   "changes": {
     "added": [],
     "changed": [
       "VERSION",
-      "content-prep-studio/dist/content-prep.html"
+      "src/100-practice-mode.js"
     ],
     "removed": []
   },
