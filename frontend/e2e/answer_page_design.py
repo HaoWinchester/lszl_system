@@ -55,7 +55,7 @@ def main():
             page=context.new_page();page.set_default_timeout(15000)
             errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
             page.goto(base+'/practice-mode.html',wait_until='networkidle')
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            harness.select_paper_in_drawer(page, ids['paper'])
             list_type = page.evaluate('''() => {
                 const size = selector => getComputedStyle(document.querySelector(selector)).fontSize;
                 return {title:size('.practice-mode-card h2'), body:size('.practice-mode-card p'),
@@ -146,7 +146,7 @@ def main():
             page.locator('#practiceSaveExitBtn').click()
             page.locator('#practiceLobby').wait_for(state='visible')
             page.reload(wait_until='networkidle')
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            harness.select_paper_in_drawer(page, ids['paper'])
             page.locator('[data-practice-tab="challenge"]').click()
             page.locator('[data-practice-start="challenge"]').click()
             page.locator('#practiceGame').wait_for(state='visible')

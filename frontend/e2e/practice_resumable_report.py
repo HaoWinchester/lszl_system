@@ -222,6 +222,14 @@ def login(request, base: str, username: str, password: str = PASSWORD) -> None:
     assert response.status == 200, response.text()
 
 
+def select_paper_in_drawer(page, paper_id: str) -> None:
+    """做题大厅改版后内嵌试卷网格默认隐藏，统一经试卷抽屉选卷。"""
+    page.locator("#practiceLibraryMoreBtn").click()
+    page.locator("#practicePaperDrawer").wait_for(state="visible")
+    page.locator(f'#practicePaperDrawerLibrary [data-paper-id="{paper_id}"]').first.click()
+    page.locator("#practicePaperDrawer").wait_for(state="hidden")
+
+
 def install_recorder(page) -> dict:
     """Record every practice session API request with method + body."""
     log: dict = {"rows": []}
@@ -410,8 +418,7 @@ def run_matrix() -> None:
             login(context.request, base, ids["student"])
             page.goto(f"{base}/practice-mode.html", wait_until="networkidle")
 
-            card = page.locator(f'[data-paper-id="{ids["paper"]}"]').first
-            card.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
 
             # ---- matrix 1: challenge 3 answers + sheet jump, zero write requests ----
@@ -502,7 +509,7 @@ def run_matrix() -> None:
             context.request.post(f"{base}/api/v1/auth/logout")
             login(context.request, base, ids["student"])
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             resume_label = page.locator('[data-practice-start="challenge"]').inner_text()
             check_matrix(3, "resume entry shows continue label", "继续上次练习" in resume_label, f"label={resume_label!r}")
@@ -592,7 +599,7 @@ def run_matrix() -> None:
             assert scholar_response.status == 200, scholar_response.text()
             scholar = scholar_response.json()["session"]
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             page.locator('[data-practice-tab="scholar"]').click()
             page.locator('[data-practice-start="scholar"]').click()
@@ -628,7 +635,7 @@ def run_matrix() -> None:
                 f"answers={json.dumps(scholar_row['answers'], ensure_ascii=False)}",
             )
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             scholar_resume = page.locator('[data-practice-start="scholar"]').inner_text()
             check_matrix(6, "scholar resume label present", "继续上次练习" in scholar_resume, f"label={scholar_resume!r}")
@@ -664,7 +671,7 @@ def run_matrix() -> None:
             # startSession 已占用 RESUMABLE 名额，UI 的 startPractice 会命中
             # active 会话恢复路径，直接 restoreServerSession 进入 game。
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             page.locator('[data-practice-tab="revenge"]').click()
             page.locator('[data-practice-start="revenge"]').click()
@@ -752,7 +759,7 @@ def run_matrix() -> None:
             login(context.request, base, ids["student"])
             log["rows"].clear()
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             page.locator('[data-practice-tab="challenge"]').click()
             page.locator('[data-practice-start="challenge"]').click()
@@ -765,7 +772,7 @@ def run_matrix() -> None:
             # time.sleep 不阻塞已完成的请求，无法制造可靠断言窗口）。
             # 先 reload 再注入 shim，保证覆盖本次会话的 pause 调用。
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             page.locator('[data-practice-tab="challenge"]').click()
             page.locator('[data-practice-start="challenge"]').click()
@@ -821,7 +828,7 @@ def run_matrix() -> None:
             # ---- matrix 10: answer-sheet / exit geometry at 4 viewports ----
             # 重新进入游戏视图：用当前登录账号开一个免登录态也能展示 topbar 的会话。
             page.reload(wait_until="networkidle")
-            page.locator(f'[data-paper-id="{ids["paper"]}"]').first.click()
+            select_paper_in_drawer(page, ids["paper"])
             page.wait_for_timeout(200)
             page.locator('[data-practice-tab="challenge"]').click()
             page.locator('[data-practice-start="challenge"]').click()
