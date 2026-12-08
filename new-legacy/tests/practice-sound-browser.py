@@ -60,6 +60,11 @@ def harness(page, unsupported=False, mode="practice"):
         if (ROOT / script).exists():
             page.add_script_tag(content=(ROOT / script).read_text())
     page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded'))")
+    # 大厅改版后不再自动选中试卷，先经试卷抽屉选卷。
+    page.locator('#practiceLibraryMoreBtn').click()
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator('#practicePaperDrawerLibrary [data-paper-id="fixture-paper"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
     page.locator(f'[data-practice-tab="{mode}"]').click()
     page.locator(f'[data-practice-start="{mode}"]').click()
     page.wait_for_function("KGPracticeMode.snapshot().view==='game'")
