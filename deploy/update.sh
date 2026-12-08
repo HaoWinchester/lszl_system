@@ -62,10 +62,12 @@ check_mini_config() {
   ssh "$REMOTE" "cd $REMOTE_DIR && test -s backend/.env.teacher-assistant.local && test -x /usr/lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe"
   ssh "$REMOTE" "cd $REMOTE_DIR && test -s backend/.env.wechat-mini.local && docker compose -p $PROJECT $COMPOSE_BASE_ARGS -f - --env-file $ENV_FILE config --quiet" < "$REPO_DIR/docker-compose.mini-uat.yml"
 }
+SKIP_VALIDATION=0
 case "${1:-}" in
   --check-config) check_mini_config; exit 0 ;;
+  --skip-validation) SKIP_VALIDATION=1 ;;
   '') ;;
-  *) echo 'Usage: update.sh [--check-config]' >&2; exit 2 ;;
+  *) echo 'Usage: update.sh [--check-config] [--skip-validation]' >&2; exit 2 ;;
 esac
 if [ "$(git -C "$REPO_DIR" branch --show-current)" != main ]; then
   echo '正式部署必须从已验收并合入的 main 分支执行' >&2; exit 1
@@ -82,7 +84,14 @@ backup_remote_release
 deployment_timing_stage frontend-build
 echo "[1/5] 本地构建 new-legacy 产物（前端页面 + 引导课程 seed）"
 cd "$REPO_DIR/frontend"
-node scripts/manage-new-legacy.js update ../new-legacy
+if [ "$SKIP_VALIDATION" = "1" ]; then
+  # 快路径：全套检查（pytest/pnpm test/e2e 组）属于开发期验证，已在开发期跑过时
+  # 跳过内嵌验收；候选站点守门（文件数核对）与验收记录（passed:skipped）仍会执行。
+  echo '[skip-validation] 跳过内嵌全量验收（备份/守门/迁移/健康检查保留）'
+  node scripts/manage-new-legacy.js update ../new-legacy --skip-browser
+else
+  node scripts/manage-new-legacy.js update ../new-legacy
+fi
 node scripts/export-guided-course.mjs
 node scripts/prepare-new-legacy-runtime.js
 cd "$REPO_DIR"

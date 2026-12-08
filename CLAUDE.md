@@ -84,9 +84,16 @@ users / role_themes / system_settings(KV) / user_admin_logs / folders / graph_fi
 ### 3. 信息不全用命令拿证据，不要用假设填充
 - 看到版本号/路径就脑补"两套体系"，是事故之源。任何"应该是…"的判断，先跑一条命令（`ls` / `find` / `grep` / `curl`）拿证据再动手。
 
+### 4. 含后端变更的生产部署走 update.sh，验收分两档（2026-12-09 定规）
+- `bash deploy/update.sh` 默认全量验收（~20 分钟：备份 + pytest + 契约 + 全部 e2e 组 + 迁移 + rsync + 镜像重建 + 健康检查）。
+- `bash deploy/update.sh --skip-validation` 快路径：跳过内嵌全量验收，保留备份/候选守门/迁移/健康检查。**前提：全套检查已在开发期完整跑过**（pytest 定向 + pnpm test + 受影响 e2e 组本地全过）。纯前端无后端变更时不用 update.sh，走 docker cp 快路径。
+
 ### 事故案例（别再犯）
 - **发布回退**：曾基于旧源（new-legacy v8.6.29，146 文件）发布 v9.0-p4.1.2，把生产 v9 内容（597 文件、含 admin-console 等新页面）回退掉。根因：没核对源 vs active release 文件数，凭"版本号体系"假设行事。
 - **漏页**：曾修 `isLoggedIn` 后只在 training/workspace/index 验证退出，漏掉 `knowledge-recall.html` 有账号菜单但缺 `authModal` DOM + `standalone-auth-dialog.js`（点登录无反应）。根因：没遍历所有做题页测登录/退出，把"跳转一致"当成了"功能一致"。
+- **验收欠账集中爆炸（2026-12-08）**：做题大厅分类改版（971c6b3d）后连续多次前端-only 发布未跑全量验收，15+ 个 e2e 脚本漂移在收款页部署的全量验收里集中失败，阻塞部署十余轮。教训：**UI 改版类改动合并前必须本地跑一遍受影响的 e2e 组**（canvas 组：`python3 frontend/e2e/canvas_release_regression.py --release-root frontend/new-legacy-releases`；practice 组脚本逐个可独立运行）。
+- **同名版本守门（2026-12-08）**：bump 版本后任何源码改动（含 tests/、content-prep dist 版本标）都会让部署报"相同版本号内容不同，拒绝覆盖"。纪律：版本号 bump 后冻结源码；要改就删旧 release 目录重建，并 `update --skip-browser` 连跑两次验证幂等后再部署。content-prep dist 内嵌版本标来自 VERSION——bump 后必须重跑 `python3 new-legacy/content-prep-studio/build.py`，否则可复现构建校验失败。
+- **回滚链校验（2026-12-09）**：prepare-runtime 要求 current.json 的 previousVersion 指向 validation.json passed:true 的版本；带失败验收记录的中间版本（从未上线）会卡住整条部署链。修正：把 current.json 的 previousVersion 改回真实生产基线（validation passed 的版本）。
 
 ## 功能分支工作流（强制执行）
 
