@@ -1,14 +1,12 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.520",
-  "toVersion": "v9.0-p4.1.521",
+  "fromVersion": "v9.0-p4.1.521",
+  "toVersion": "v9.0-p4.1.522",
   "changes": {
     "added": [],
     "changed": [
       "VERSION",
-      "payment.html",
-      "src/payment.js",
-      "styles/payment.css"
+      "content-prep-studio/dist/content-prep.html"
     ],
     "removed": []
   },
