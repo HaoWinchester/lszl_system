@@ -1,12 +1,10 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.522",
-  "toVersion": "v9.0-p4.1.522",
+  "fromVersion": "v9.0-p4.1.523",
+  "toVersion": "v9.0-p4.1.523",
   "changes": {
     "added": [],
-    "changed": [
-      "content-prep-studio/dist/content-prep.html"
-    ],
+    "changed": [],
     "removed": []
   },
   "incompatible": []

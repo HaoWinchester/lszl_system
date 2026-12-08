@@ -4,6 +4,9 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
 ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'artifacts/pmp-unscored';OUT.mkdir(parents=True,exist_ok=True)
+def select_paper_in_hall(page,paper_id):
+    '做题大厅改版后列表按试卷名分类渲染，统一经试卷抽屉选卷（全量列表）。'
+    page.locator('#practiceLibraryMoreBtn').click();page.locator('#practicePaperDrawer').wait_for(state='visible');page.locator('#practicePaperDrawerLibrary [data-paper-id="'+paper_id+'"]').first.click();page.locator('#practicePaperDrawer').wait_for(state='hidden')
 parser=argparse.ArgumentParser();parser.add_argument('--base-url',required=True);base=parser.parse_args().base_url.rstrip('/')
 assert base.startswith('http://127.0.0.1:')
 with sync_playwright() as pw:
@@ -14,7 +17,7 @@ with sync_playwright() as pw:
     initial=[u for u in requests if '/bundles/practice-' in u and '.js?' in u];assert len(initial)==2,initial
     assert ctx.request.post(base+'/api/v1/auth/login',data={'username':'pretest-student','password':'practice-session-pass'}).ok
     p.reload(wait_until='networkidle')
-    p.locator('#practicePaperLibrary [data-paper-id="pretest-paper"]').click()
+    select_paper_in_hall(p,'pretest-paper')
     p.locator('[data-config-dropdown="count"]').click()
     p.locator('[data-config-menu="count"] [data-value="180"]').click()
     p.locator('[data-practice-start="practice"]').click();expect(p.locator('#practiceGame')).to_be_visible()

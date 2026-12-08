@@ -38,7 +38,11 @@ with sync_playwright() as pw:
         page.goto(base+'/practice-mode.html', wait_until='networkidle')
         assert not any('practice-history.js' in url for url in page.evaluate(
             'performance.getEntriesByType("resource").map(r=>r.name)'))
-        assert all(parse_qs(urlparse(url).query).get('limit') == ['5'] for url in calls), calls
+        # 大厅改版后 hall-catalog 会一次性预取 limit=100 的会话用于正确率圆环，
+        # 属于独立的一次性请求；历史列表本身的分页请求仍必须是 limit=5。
+        assert all(parse_qs(urlparse(url).query).get('limit') == ['100'] or
+                   parse_qs(urlparse(url).query).get('limit') == ['5'] for url in calls), calls
+        assert sum(1 for url in calls if parse_qs(urlparse(url).query).get('limit') == ['100']) <= 1, calls
         before = len(calls)
         page.locator('#practiceHistoryOpenBtn').click()
         expect(page.locator('#practiceHistorySummary')).to_contain_text(re.compile(r'20\s*/\s*共?\s*124|20.*124'))
@@ -87,7 +91,7 @@ with sync_playwright() as pw:
         page.locator(f'[data-history-session="{owner}-000"]').click()
         expect(page.locator('#practiceResult')).to_be_visible()
         expect(page.locator('.practice-report-meta')).to_contain_text(owner+'-000')
-        page.locator('[data-report-lobby]').click()
+        page.locator('[data-report-lobby="true"]').click()
         page.reload(wait_until='networkidle')
         page.locator('#practiceHistoryOpenBtn').click()
         expect(page.locator('.practice-history-attempt')).to_have_count(20)

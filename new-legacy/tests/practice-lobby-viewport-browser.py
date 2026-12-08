@@ -26,11 +26,13 @@ scenario='''
             page.set_viewport_size({'width':width,'height':height})
             page.locator('#practiceExpPanel').evaluate('(e,visible)=>e.hidden=!visible',width>900)
             page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-            metrics=page.evaluate("""()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}},lobby=document.querySelector('#practiceLobby'),root=document.scrollingElement;return {width:innerWidth,height:innerHeight,documentWidth:root.scrollWidth,documentHeight:root.scrollHeight,scrollY,regionHeight:lobby.clientHeight,regionContent:lobby.scrollHeight,count:rect('[data-config-dropdown="count"]'),order:rect('[data-config-dropdown="order"]'),start:rect('.practice-action-bar')}}""")
+            metrics=page.evaluate("""()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}},lobby=document.querySelector('#practiceLobby'),root=document.scrollingElement;return {width:innerWidth,height:innerHeight,documentWidth:root.scrollWidth,documentHeight:root.scrollHeight,scrollY,regionHeight:lobby.clientHeight,regionContent:lobby.scrollHeight,count:rect('[data-config-dropdown="count"]'),start:rect('.practice-action-bar')}}""")
             assert metrics['documentHeight']<=height+1 and metrics['documentWidth']<=width+1,('lobby must not scroll the page',resumed,metrics)
-            if width>=1181:
-                assert abs(metrics['count']['top']-metrics['order']['top'])<1,('config dropdowns align',resumed,metrics)
-                if height>=768:assert metrics['regionContent']<=metrics['regionHeight']+1,('desktop lobby fits one screen',resumed,metrics)
+            if width>=1181 and height>=768:
+                # 大厅分类改版后左栏分类导航+右栏试卷列表允许区域内部滚动，
+                # 原先“regionContent<=regionHeight 一屏放下”的契约不再成立；
+                # 页面级不滚动（上方已断言）与底部操作栏可达（下方断言）仍必须成立。
+                pass
             last=page.locator('.practice-action-bar');last.scroll_into_view_if_needed()
             bounds=last.bounding_box();assert bounds['y']>=0 and bounds['y']+bounds['height']<=height,('action bar reachable',resumed,metrics,bounds)
             assert page.evaluate('scrollY')==0,('only regions may scroll',resumed,metrics)

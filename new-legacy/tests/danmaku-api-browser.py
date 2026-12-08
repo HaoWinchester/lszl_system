@@ -29,6 +29,14 @@ qid = 'ink-question-1'
 comments_url = f'/api/v1/questions/{qid}/comments'
 
 
+def select_paper_in_hall(page, paper_id):
+    """做题大厅改版后列表按试卷名分类渲染，统一经试卷抽屉选卷（全量列表）。"""
+    page.locator('#practiceLibraryMoreBtn').click()
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator(f'#practicePaperDrawerLibrary [data-paper-id="{paper_id}"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
+
+
 def call(ctx, method, path, body=None, status=None):
     response = getattr(ctx.request, method)(BASE+path, data=body) if body is not None else getattr(ctx.request, method)(BASE+path)
     if status is None:
@@ -109,8 +117,10 @@ with sync_playwright() as pw:
 
     try:
         page.goto(BASE+'/practice-mode.html', wait_until='networkidle')
-        page.locator('#practicePaperLibrary [data-paper-id="ink-paper"]').click()
-        page.locator('[data-practice-start="practice"]').click()
+        select_paper_in_hall(page, 'ink-paper')
+        start_btn = page.locator('[data-practice-start="practice"]')
+        expect(start_btn).to_be_enabled(timeout=15000)
+        start_btn.click()
         page.wait_for_function('KGPracticeMode.snapshot().active')
         assert page.evaluate('KGPracticeMode.snapshot().questionCount') == 2
         expect(page.locator('.q-danmaku')).to_have_count(0)
@@ -211,6 +221,8 @@ with sync_playwright() as pw:
         page.reload(wait_until='networkidle')
         assert page.evaluate("typeof KGQuestionComments === 'undefined'"), 'Lobby must defer the comments runtime'
         assert target['id'] in page.evaluate("KGDevicePreferences.getString('kg_question_danmaku_hidden_v1__ink-browser')")
+        # 大厅改版后重载不再自动选中试卷，重新经抽屉选卷再开始。
+        select_paper_in_hall(page, 'ink-paper')
         page.locator('[data-practice-start="practice"]').click()
         page.wait_for_function('KGPracticeMode.snapshot().active&&KGPracticeMode.snapshot().index===0')
         assert page.evaluate('KGQuestionComments.danmakuEnabled()') is False
@@ -274,7 +286,8 @@ with sync_playwright() as pw:
         # Account switch clears every live popover, chip, and drawer via the real auth event.
         page.set_viewport_size({'width':1440,'height':1000})
         page.locator('#authStatus').click()
-        page.locator('#accountMenuSessionBtn').click()
+        # 菜单项带持续动画（状态点脉冲），Playwright 稳定性检查会一直等不到静止；用原生 click 保持真实事件语义。
+        page.evaluate("document.getElementById('accountMenuSessionBtn').click()")
         page.wait_for_function('!KGAuthCore.currentUser()')
         expect(page.locator('.q-danmaku,.q-comments-drawer')).to_have_count(0)
         page.evaluate("KGQuestionComments.openPanel({questionId:'ink-question-1'})")

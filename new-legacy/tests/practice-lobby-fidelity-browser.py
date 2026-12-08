@@ -99,9 +99,14 @@ scenario = '''
     for width in [1440, 768, 390, 320]:
         page.set_viewport_size({'width':width,'height':900 if width==1440 else 844})
         page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
-        geometry=page.evaluate("""()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const search=rect('#practiceLibrarySearch'),toolbar=rect('.practice-library-toolbar'),config=rect('.practice-lobby-config'),shelf=rect('.practice-library-shelf'),bar=rect('.practice-action-bar');return {searchRight:search.right,toolbarRight:toolbar.right,configRight:config.right,shelfRight:shelf.right,barWidth:bar.width,barHeight:bar.height,overflow:document.documentElement.scrollWidth>innerWidth}}""")
+        geometry=page.evaluate("""()=>{const rect=s=>document.querySelector(s).getBoundingClientRect();const search=rect('#practiceLibrarySearch'),toolbar=rect('.practice-hall-toolbar'),head=rect('.practice-hall-head'),more=rect('#practiceLibraryMoreBtn'),config=rect('.practice-lobby-config'),shelf=rect('.practice-library-shelf'),bar=rect('.practice-action-bar');return {searchRight:search.right,toolbarRight:toolbar.right,headRight:head.right,moreLeft:more.left,configRight:config.right,shelfRight:shelf.right,barWidth:bar.width,barHeight:bar.height,overflow:document.documentElement.scrollWidth>innerWidth}}""")
         assert not geometry['overflow'],('lobby must not overflow horizontally',width,geometry)
-        assert abs(geometry['searchRight']-geometry['toolbarRight'])<1,('right aligned search',width,geometry)
+        # 大厅分类改版：桌面/平板下 hall-head 内为 [标题 | 搜索框…更多按钮]，右缘对齐；
+        # 移动端（≤480）工具行独立换行布局，仅保留页面无横向溢出（上方已断言）。
+        if width>=768:
+            assert abs(geometry['toolbarRight']-geometry['headRight'])<1,('hall toolbar right-aligned in head',width,geometry)
+        if width>=1181:
+            assert geometry['searchRight']<=geometry['moreLeft'],('search sits left of the more button',width,geometry)
         if width>=1181:
             assert abs(geometry['configRight']-geometry['shelfRight'])<2,('config dropdowns share the content right edge',width,geometry)
         trigger=page.locator('#practiceRevengeRuleTrigger');trigger.scroll_into_view_if_needed()
@@ -133,14 +138,14 @@ scenario = '''
     page.wait_for_function('document.documentElement.scrollWidth<=innerWidth', timeout=5000)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path=str(OUT / ('ui-'+args.capture+'-mobile.png')),full_page=True)
-    # Every mobile header action must be reachable through native horizontal scroll.
+    # 大厅改版后头部动作收敛为侧栏开关与账号入口，都必须在视口内可达。
     for width in [320, 390, 768]:
         page.set_viewport_size({'width':width,'height':844})
-        page.evaluate("document.querySelector('.practice-sidebar-nav').scrollLeft=0")
-        for action in page.locator('.practice-sidebar-nav button').all():
-            action.scroll_into_view_if_needed()
+        for action in page.locator('#practiceSideToggle, #authStatus').all():
             box=action.bounding_box()
-            assert box and box['x']>=0 and box['x']+box['width']<=width, ('unreachable header action',width,action.get_attribute('id'),box)
+            if not box:
+                continue  # 该宽度下隐藏的头部入口（如移动端不渲染侧栏开关）不作可达要求
+            assert box['x']>=0 and box['x']+box['width']<=width, ('unreachable header action',width,action.get_attribute('id'),box)
 
     # The compact account entry remains usable, including before auth label hydration.
     page.add_script_tag(content=(ROOT / 'src/41-account-menu.js').read_text())

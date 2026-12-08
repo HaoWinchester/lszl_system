@@ -5,6 +5,16 @@ from helpers.practice_tools import click_tool
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT.parent/'.superpowers/sdd/2026-10-26-practice-graph-referral/evidence/answers';OUT.mkdir(parents=True,exist_ok=True)
 fixture=ROOT/'tests/practice-mark-show-answers-browser.py'
+
+
+def select_paper_in_hall(page, paper_id):
+    """大厅改版后不再自动选中试卷，且列表按试卷名分类渲染；统一经试卷抽屉选卷（全量列表）。"""
+    page.locator('#practiceLibraryMoreBtn').click()
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator(f'#practicePaperDrawerLibrary [data-paper-id="{paper_id}"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
+
+
 setup=fixture.read_text().split('    # ---------- 场景 1：')[0]
 setup=setup.replace('    attrs, body = body_html()', '    page.clock.install()\n    attrs, body = body_html()')
 old="Object.keys(input.answers||{}).forEach(qid=>{session.answers[qid]={questionId:qid,selectedAnswer:input.answers[qid].selectedAnswer,correctAnswer:'A',correct:input.answers[qid].selectedAnswer==='A'}});"
@@ -25,6 +35,7 @@ for kind in questions:
       'matching':"    page.locator('[data-qm-left=\"l1\"]').click()\n    page.locator('[data-qm-right=\"r2\"]').click()\n    page.locator('[data-qm-left=\"l2\"]').click()\n    page.locator('[data-qm-right=\"r1\"]').click()\n    assert not page.locator('.practice-own-selection').is_visible()\n    page.locator('#practiceConfirmAnswerBtn').click()\n"
     }[kind]
     scenario='''
+    select_paper_in_hall(page, 'paper-1')
     page.locator('[data-practice-start="practice"]').click()
     page.wait_for_timeout(200)
     page.clock.pause_at(page.evaluate('Date.now()')+10)
@@ -77,6 +88,7 @@ for kind in questions:
     click_tool(page,'#practiceExitBtn');page.locator('#practiceExitCancel').click();neutral()
     click_tool(page,'#practiceExitBtn');page.locator('#practiceSaveExitBtn').click()
     page.wait_for_timeout(100)
+    select_paper_in_hall(page, 'paper-1')
     page.locator('[data-practice-start="practice"]').click();page.wait_for_timeout(100)
     neutral()
     assert not page.locator('#practiceInstantFeedback').is_checked()

@@ -497,9 +497,16 @@ with sync_playwright() as playwright:
     page.evaluate("""()=>{
       window.__catalog=[{id:'paper-large',paperId:'paper-large',releaseId:'release-large',version:1,name:'大题量试卷',subject:'PMP',status:'published',questionCount:180,totalCount:180,accessPolicy:{accessLevel:'free'}}];
       window.__revengeStats={active:1,pending:1,needsRemediation:0,verificationDue:0,mastered:0};
+      window.KGPublishedPaperRepository && window.dispatchEvent(new Event('kg:published-papers-changed'));
       window.KGPracticeMode.showLobby();
     }""")
     page.wait_for_timeout(500)
+    # 大厅改版后不再自动选中试卷，先经试卷抽屉选卷再验证题量下拉。
+    # （该夹具下更多按钮的真实盒子正常，但 Playwright 可见性判定与其不一致，用原生 click 保持事件语义。）
+    page.evaluate("document.getElementById('practiceLibraryMoreBtn').click()")
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator('#practicePaperDrawerLibrary [data-paper-id="paper-large"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
     # 改版新大厅：头部标题+配置下拉、模式 tab 同排、试卷库网格、底部操作栏收纳四个真实开始按钮。
     lobby_geometry = page.evaluate("""()=>{
       const rect=selector=>{const el=document.querySelector(selector);if(!el)return null;const value=el.getBoundingClientRect();return {x:value.x,y:value.y,width:value.width,height:value.height,right:value.right,bottom:value.bottom}};
@@ -781,12 +788,20 @@ with sync_playwright() as playwright:
     page.set_viewport_size({"width": 1440, "height": 960})
     page.wait_for_timeout(100)
     page.evaluate("window.__writes=[]")
-    # 恢复最初显式保存过的挑战会话（mock 返回带整卷草稿的 paused 快照）
+    # 恢复最初显式保存过的挑战会话（mock 返回带整卷草稿的 paused 快照）。
+    # 大厅改版后 startPractice 需要先选中试卷：先换目录并重渲染，再经抽屉选回 paper-1。
+    page.evaluate("""()=>{
+      window.__catalog=[{id:'paper-1',paperId:'paper-1',releaseId:'release-1',version:1,name:'PMP 模拟卷',subject:'PMP',status:'published',questionCount:10,totalCount:10,accessPolicy:{accessLevel:'free'}}];
+      window.dispatchEvent(new Event('kg:published-papers-changed'));
+      window.KGPracticeMode.showLobby();
+    }""")
+    page.evaluate("document.getElementById('practiceLibraryMoreBtn').click()")
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator('#practicePaperDrawerLibrary [data-paper-id="paper-1"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
     resume_challenge = page.evaluate(
         """()=>{
           const api=window.KGPracticeLearningApi;
-          window.__catalog=[{id:'paper-1',paperId:'paper-1',releaseId:'release-1',version:1,name:'PMP 模拟卷',subject:'PMP',status:'published',questionCount:10,totalCount:10,accessPolicy:{accessLevel:'free'}}];
-          window.KGPracticeMode.showLobby();
           return window.KGPracticeMode.startPractice('challenge').then(()=>window.KGPracticeMode.snapshot());
         }"""
     )

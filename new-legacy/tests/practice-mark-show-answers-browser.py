@@ -26,6 +26,7 @@ SCRIPTS = [
     "src/118-revenge-entry-policy.js",
     "src/118-question-materials.js",
     "src/practice/history-controller.js",
+    "src/practice/hall-catalog.js",
     "src/100-practice-mode.js",
     "src/practice/lobby-actions-controller.js",
     "src/practice/practice-answer-page.js",
@@ -114,7 +115,7 @@ with sync_playwright() as playwright:
           window.KGPaperAccessService={inspect:()=>({allowed:true,accessLevel:'free'})};
           window.KGQuestionCatalogAdapter={ready:Promise.resolve()};
           window.KGLearningLoading={show:()=>{},hide:()=>{}};
-          window.KGActivitySchemaV1={getPracticeAutoExplain:()=>true,getLanguageMode:()=>window.__lang||'zh',setPracticeAutoExplain:()=>{},setLanguageMode:value=>{window.__lang=value;window.dispatchEvent(new CustomEvent('kg:question-language-mode'))}};
+          window.KGActivitySchemaV1={getPracticeAutoExplain:()=>true,getLanguageMode:()=>window.__lang||'zh',setPracticeAutoExplain:()=>{},getPracticeInstantFeedback:()=>window.__instantFeedback!==false,setPracticeInstantFeedback:value=>{window.__instantFeedback=value},setLanguageMode:value=>{window.__lang=value;window.dispatchEvent(new CustomEvent('kg:question-language-mode'))}};
           window.KGFreeModeLanguage={};
         }"""
     )

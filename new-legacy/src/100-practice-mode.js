@@ -1627,7 +1627,7 @@
     if(!filtering&&page?.hasMore&&!hallCatalogEnsuring)void ensureHallCatalogRows();
     try{
       const resolved=rows.map(row=>({...row,coverage:paperCoverage(row)||row.coverage||null}));
-      global.KGPracticeHallCatalog?.render({rows:resolved,allRows:state.releases.map(row=>({...row,coverage:paperCoverage(row)||row.coverage||null})),selectedPaperId:state.selectedPaperId,authenticated:hasAuthenticatedUser(),filtering});
+      global.KGPracticeHallCatalog?.render({rows:resolved,allRows:state.releases.map(row=>({...row,coverage:paperCoverage(row)||row.coverage||null})),selectedPaperId:state.selectedPaperId,authenticated:hasAuthenticatedUser(),filtering,error:catalogStatus()==='error'});
     }
     catch(error){/* 大厅改版渲染失败不阻塞旧逻辑 */}
   }

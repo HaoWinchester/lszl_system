@@ -6,6 +6,14 @@ from pathlib import Path
 from playwright.sync_api import expect
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def select_paper_in_drawer(page, paper_id: str) -> None:
+    """做题大厅改版后内嵌试卷网格隐藏，统一经试卷抽屉选卷。"""
+    page.locator('#practiceLibraryMoreBtn').click()
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator('#practicePaperDrawerLibrary [data-paper-id="' + paper_id + '"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
 OUT = ROOT.parent / 'artifacts/practice-all-count-20261102'
 OUT.mkdir(parents=True, exist_ok=True)
 fixture = ROOT / 'tests/practice-mark-show-answers-browser.py'
@@ -20,6 +28,7 @@ old = "window.__catalog=[{id:'paper-1',paperId:'paper-1',releaseId:'release-1',v
 assert old in setup
 setup = setup.replace(old, "window.__catalog=[93,99,185,3,0,180,10].map((n,i)=>({id:'paper-'+(i+1),paperId:'paper-'+(i+1),releaseId:'release-'+(i+1),version:1,name:'整卷 '+n+' 题',subject:'PMP',status:'published',questionCount:n,totalCount:n,accessPolicy:{accessLevel:'free'}}));")
 scenario = '''
+    select_paper_in_drawer(page, 'paper-1')
     all_option=page.locator('[name="practiceCount"][value="all"]')
     expect(all_option).to_have_count(1)
     expect(all_option.locator('..')).to_have_text('全部（93题）')
@@ -28,17 +37,17 @@ scenario = '''
     expect(all_option).to_be_checked()
     expect(page.locator('[data-practice-start="practice"]')).to_have_text('开始 93 题练习')
     for paper_id,total in [('paper-2',99),('paper-3',185),('paper-4',3),('paper-6',180),('paper-7',10)]:
-        page.locator('#practicePaperLibrary [data-paper-id="'+paper_id+'"]').click()
+        select_paper_in_drawer(page, paper_id)
         expect(all_option).to_be_checked()
         expect(all_option.locator('..')).to_have_text('全部（'+str(total)+'题）')
         assert page.locator('[name="practiceCount"]:checked').count()==1
         expect(page.locator('[data-practice-start="practice"]')).to_have_text('开始 '+str(total)+' 题'+('短练' if total<=20 else '练习'))
         if total==3:
             expect(page.locator('[name="practiceCount"][value="10"]')).to_be_disabled()
-    page.locator('#practicePaperLibrary [data-paper-id="paper-5"]').click()
+    select_paper_in_drawer(page, 'paper-5')
     expect(all_option).to_be_disabled()
     expect(page.locator('[data-practice-start="practice"]')).to_be_disabled()
-    page.locator('#practicePaperLibrary [data-paper-id="paper-1"]').click()
+    select_paper_in_drawer(page, 'paper-1')
     expect(all_option).to_be_enabled()
     expect(all_option).to_be_checked()
     page.locator('[data-config-dropdown="count"]').click()
@@ -70,7 +79,7 @@ scenario = '''
     expect(page.locator('#practiceLobby')).to_be_visible()
     # The API owns 185 frozen questions even when catalog metadata is stale.
     page.evaluate("window.__catalog.find(p=>p.id==='paper-3').questionCount=1;window.__catalog.find(p=>p.id==='paper-3').totalCount=1;window.dispatchEvent(new Event('kg:published-papers-changed'))")
-    page.locator('#practicePaperLibrary [data-paper-id="paper-3"]').click()
+    select_paper_in_drawer(page, 'paper-3')
     page.locator('[data-config-dropdown="count"]').click()
     page.locator('[data-config-menu="count"] [data-value="all"]').click()
     page.locator('[data-practice-start="practice"]').click()

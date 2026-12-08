@@ -16,6 +16,11 @@ setup=setup.replace(needle,"""const originalQuestion=question;
 setup=setup.replace('window.KGActivitySchemaV1={','window.KGActivitySchemaV1={normalizeStudentLanguageMode:value=>value==="en"?"bilingual":value,')
 setup=setup.replace('question:question(offset+1)','question:bilingualQuestion(offset+1)')
 scenario='''
+    # 大厅改版后不再自动选中试卷，先经试卷抽屉选卷。
+    page.locator('#practiceLibraryMoreBtn').click()
+    page.locator('#practicePaperDrawer').wait_for(state='visible')
+    page.locator('#practicePaperDrawerLibrary [data-paper-id="paper-1"]').first.click()
+    page.locator('#practicePaperDrawer').wait_for(state='hidden')
     page.locator('[data-practice-start="practice"]').click()
     expect(page.locator('#practiceQuestionStem')).to_have_text('这是第 1 道题')
     cycle=page.locator('#practiceLanguageCycle')

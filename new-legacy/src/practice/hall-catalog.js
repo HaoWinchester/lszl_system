@@ -140,7 +140,7 @@
       +'</div>';
   }
 
-  function renderRows(buckets,rows){
+  function renderRows(buckets,rows,catalogError){
     const listRoot=global.document?.getElementById?.('practiceHallPaperList');
     const title=global.document?.getElementById?.('practiceHallCategoryTitle');
     const counter=global.document?.getElementById?.('practiceHallCategoryCount');
@@ -150,6 +150,14 @@
       if(title)title.textContent='搜索结果';
       if(counter)counter.textContent=rows.length?'共 '+rows.length+' 份试卷':'';
       listRoot.innerHTML=rows.length?rows.map(rowMarkup).join(''):'<div class="practice-hall-empty" role="status">没有找到匹配的试卷，试试其他关键词或清除筛选。</div>';
+      return;
+    }
+    if(catalogError){
+      // 目录读取失败必须在可见的大厅里提供恢复入口（旧网格已隐藏，不能只渲染在那）。
+      if(title)title.textContent='试卷库';
+      if(counter)counter.textContent='';
+      listRoot.innerHTML='<div class="practice-hall-empty" role="status">试卷读取失败，请检查网络。<button type="button" class="practice-hall-retry" data-retry-paper-catalog>重新读取试卷</button></div>';
+      listRoot.querySelector('[data-retry-paper-catalog]')?.addEventListener('click',()=>{global.KGPaperReleaseApi?.reload?.().catch(()=>{})});
       return;
     }
     const cat=CATEGORIES.find(item=>item.id===activeCatId)||CATEGORIES[0];
@@ -193,7 +201,7 @@
     const buckets=assignCategories(rows);
     if(!CATEGORIES.some(cat=>cat.id===activeCatId))activeCatId=CATEGORIES[0].id;
     renderCategories(buckets,allRows);
-    renderRows(buckets,rows);
+    renderRows(buckets,rows,!!payload?.error);
     void loadAccuracy(lastPayload);
   }
 

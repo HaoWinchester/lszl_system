@@ -126,6 +126,11 @@ with sync_playwright() as playwright:
             page.add_script_tag(content=(ROOT / script).read_text(encoding="utf-8"))
         page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded'))")
         page.wait_for_timeout(120)
+        # 大厅改版后不再自动选中试卷，先经试卷抽屉选卷再进入练习。
+        page.locator('#practiceLibraryMoreBtn').click()
+        page.locator('#practicePaperDrawer').wait_for(state='visible')
+        page.locator('#practicePaperDrawerLibrary [data-paper-id="paper-1"]').first.click()
+        page.locator('#practicePaperDrawer').wait_for(state='hidden')
         page.evaluate("KGPracticeMode.startPractice('practice')")
         page.wait_for_timeout(250)
         assert page.evaluate('KGPracticeMode.snapshot().mode') == 'practice'

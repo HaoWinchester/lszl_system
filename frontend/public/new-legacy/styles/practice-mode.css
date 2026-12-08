@@ -1091,6 +1091,8 @@ body.practice-mode-page[data-practice-view="lobby"] #practiceLobby>.practice-emp
 .practice-hall-enter:hover{filter:brightness(1.06)}
 .practice-hall-row.is-locked .practice-hall-enter{background:#ede9fe;color:#7c5cd6}
 .practice-hall-empty{padding:34px 18px;border:1px dashed #d8dfe9;border-radius:15px;background:#fbfcfe;text-align:center;color:var(--practice-muted);font-size:13px}
+.practice-hall-empty .practice-hall-retry{margin-top:12px;padding:8px 18px;border:1px solid #2f6bff;border-radius:9px;background:#fff;color:#2f6bff;cursor:pointer;font-size:13px}
+.practice-hall-empty .practice-hall-retry:hover{background:#eef3ff}
 @media (max-width:900px){
   .practice-hall-layout{grid-template-columns:minmax(0,1fr)}
   .practice-hall-aside{position:static;grid-template-columns:auto minmax(0,1fr);align-items:center}
