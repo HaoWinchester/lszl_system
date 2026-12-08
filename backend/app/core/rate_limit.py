@@ -100,3 +100,20 @@ async def question_rate_limiter(
 
 
 QuestionRateLimited = Annotated[None, Depends(question_rate_limiter)]
+
+
+async def enforce_ip_rate_limit(
+    db: AsyncSession, request: Request, scope: str, limit: int
+) -> None:
+    """公开（无登录态）接口的 IP 维度滑动窗口限流，复用进程内桶与审计。"""
+    if not settings.RATE_LIMIT_ENABLED:
+        return
+    _prune_stale_buckets()
+    retry_after = _seconds_until_slot(f"{scope}:ip:{client_ip(request)}", limit)
+    if retry_after > 0:
+        await _audit_rejection(db, request, None, scope, retry_after)
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "RATE_LIMITED", "message": "请求过于频繁，请稍后再试"},
+            headers={"Retry-After": str(max(1, int(retry_after) + 1))},
+        )

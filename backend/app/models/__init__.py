@@ -19,6 +19,7 @@ from app.models.engagement import Announcement, AnnouncementAudience, Feedback, 
 from app.models.finance import FinanceRecord
 from app.models.guided_learning import GuidedActivity, GuidedCourse, GuidedCourseActivity, GuidedLearningProgress
 from app.models.paper import PaperCategory, PaperGenerationBatch, PaperImportOperation
+from app.models.payment_collection import PaymentCollection
 from app.models.paper_release import PaperRelease, PaperReleaseQuestion
 from app.models.practice_growth import PracticeGrowthAnswer, PracticeGrowthDay, PracticeGrowthSetting
 from app.models.question import (
@@ -76,6 +77,7 @@ __all__ = [
     "RoleTheme",
     "SystemSetting",
     "FinanceRecord",
+    "PaymentCollection",
     "SecurityIPBlock",
     "Folder",
     "GraphFile",

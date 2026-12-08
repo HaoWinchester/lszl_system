@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.518",
-  "toVersion": "v9.0-p4.1.519",
+  "fromVersion": "v9.0-p4.1.520",
+  "toVersion": "v9.0-p4.1.521",
   "changes": {
     "added": [],
     "changed": [
       "VERSION",
-      "src/100-practice-mode.js"
+      "payment.html",
+      "src/payment.js",
+      "styles/payment.css"
     ],
     "removed": []
   },

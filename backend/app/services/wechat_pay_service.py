@@ -74,8 +74,10 @@ def _build_authorization(method: str, path: str, body: str, cfg: dict) -> str:
     )
 
 
-async def create_native_order(out_trade_no: str, description: str, amount_fen: int, cfg: dict) -> str:
-    """调微信 Native 下单，返回 code_url。失败抛 ValueError。"""
+async def create_native_order(
+    out_trade_no: str, description: str, amount_fen: int, cfg: dict, time_expire: str | None = None
+) -> str:
+    """调微信 Native 下单，返回 code_url。失败抛 ValueError。time_expire 为 RFC3339 时刻。"""
     body_obj = {
         "appid": cfg["appId"],
         "mchid": cfg["mchId"],
@@ -84,6 +86,8 @@ async def create_native_order(out_trade_no: str, description: str, amount_fen: i
         "notify_url": cfg["notifyUrl"],
         "amount": {"total": int(amount_fen), "currency": "CNY"},
     }
+    if time_expire:
+        body_obj["time_expire"] = time_expire
     body_str = json.dumps(body_obj, separators=(",", ":"), ensure_ascii=False)
     auth = _build_authorization("POST", NATIVE_ORDER_PATH, body_str, cfg)
     async with httpx.AsyncClient(timeout=10.0) as client:

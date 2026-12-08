@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import CurrentUser, require_role
 from app.core.security import uid
 from app.db.session import get_db
+from app.models.payment_collection import PaymentCollection
 from app.models.subscription import SubscriptionOrder
 from app.models.user import User
 from app.schemas.subscription import (
@@ -19,7 +20,7 @@ from app.schemas.subscription import (
     RedeemCodeGenerationRequest,
     RedeemCodeStatusUpdate,
 )
-from app.services import subscription_service, system_service, wechat_pay_service
+from app.services import payment_collection_service, subscription_service, system_service, wechat_pay_service
 
 router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])
 DB = Annotated[AsyncSession, Depends(get_db)]
@@ -120,12 +121,24 @@ async def wechat_pay_notify(request: Request, db: DB):
     except Exception:  # noqa: BLE001
         return JSONResponse(status_code=400, content={"code": "FAIL", "message": "解密失败"})
     if plain.get("trade_state") == "SUCCESS":
+        out_trade_no = plain.get("out_trade_no")
+        transaction_id = plain.get("transaction_id")
+        received_total = (plain.get("amount") or {}).get("total")
+        # 公开收款单优先：命中则仅记录收款，不进订阅激活流程。
+        try:
+            collection = await payment_collection_service.mark_paid(
+                db, out_trade_no, transaction_id, received_total
+            )
+        except ValueError:
+            return JSONResponse(status_code=400, content={"code": "FAIL", "message": "收款单金额不一致"})
+        if collection is not None:
+            return {"code": "SUCCESS", "message": "OK"}
         try:
             await subscription_service.activate_paid_order(
                 db,
-                plain.get("out_trade_no"),
-                plain.get("transaction_id"),
-                (plain.get("amount") or {}).get("total"),
+                out_trade_no,
+                transaction_id,
+                received_total,
                 validate_amount=True,
             )
         except ValueError:
@@ -139,8 +152,16 @@ async def wechat_pay_demo_notify(body: dict, db: DB):
     cfg = await system_service.get_wechat_pay_config(db)
     if not cfg.get("enableDemo"):
         raise HTTPException(status_code=403, detail="演示模式未开启")
+    order_id = body.get("orderId", "")
     try:
-        o = await subscription_service.activate_paid_order(db, body.get("orderId", ""), "demo_txn_" + uid(""))
+        # 收款单（公开收款页）：演示模式直接记录已支付，不进订阅激活。
+        collection = await db.get(PaymentCollection, order_id)
+        if collection is not None:
+            o = await payment_collection_service.mark_paid(
+                db, order_id, "demo_txn_" + uid(""), collection.amount
+            )
+            return {"code": "SUCCESS", "order": payment_collection_service.collection_to_dict(o)}
+        o = await subscription_service.activate_paid_order(db, order_id, "demo_txn_" + uid(""))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return {"code": "SUCCESS", "order": subscription_service.order_to_dict(o)}

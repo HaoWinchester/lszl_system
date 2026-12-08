@@ -1,0 +1,21 @@
+<!doctype html><html data-release="v9.0-p4.1.521" lang="zh-CN" class="payment-page"><head>
+<link rel="icon" type="image/jpeg" href="/assets/logo.jpg?v=v9.0-p4.1.521">
+<link rel="stylesheet" href="styles/dialogs.css?v=v9.0-p4.1.521"/>
+<script src="src/00-dialogs.js?v=v9.0-p4.1.521"></script><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>收款二维码｜知识学习平台</title><link rel="stylesheet" href="styles/payment.css?v=v9.0-p4.1.521"/>
+</head><body><main class="payment-shell">
+<header class="payment-top"><span class="payment-brand">知识学习平台 · 收款</span><a class="payment-home" href="index.html">返回首页</a></header>
+<section class="payment-card">
+<h1>填写交易金额</h1>
+<p class="payment-hint">输入金额生成微信扫码收款二维码，对方扫码支付成功后本页会自动提示。</p>
+<form id="paymentForm" class="payment-form">
+<label class="payment-amount-row" for="paymentAmountInput"><span class="payment-currency">¥</span><input id="paymentAmountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="10"/></label>
+<button id="paymentSubmit" class="payment-submit" type="submit">生成收款二维码</button>
+</form>
+<section id="paymentResult" class="payment-result" hidden>
+<img id="paymentQr" class="payment-qr" alt="微信支付二维码" src="" width="240" height="240"/>
+<p id="paymentStatusText" class="payment-status">等待扫码支付…</p>
+<button id="paymentDemoPay" class="payment-demo-pay" type="button" hidden>模拟支付成功（演示）</button>
+<p class="payment-note">二维码 30 分钟内有效，超时请重新生成；到账请以微信支付凭证为准。</p>
+</section>
+</section>
+</main><script src="src/payment.js?v=v9.0-p4.1.521"></script></body></html>

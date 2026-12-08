@@ -120,6 +120,7 @@ cd "$REPO_DIR"
 if [ "$VALIDATION_PROFILE" != "uat-canvas" ]; then
 deployment_timing_stage landing-contracts-browser
 node new-legacy/tests/landing-page-contract.test.js
+node new-legacy/tests/payment-page-contract.test.js
 node new-legacy/tests/shared-auth-dialog.test.js
 python3 new-legacy/tests/landing-page-browser.py
 python3 new-legacy/tests/dialogs-browser.py

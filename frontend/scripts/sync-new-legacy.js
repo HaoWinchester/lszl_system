@@ -626,7 +626,8 @@ function injectSiteIcon(html, version) {
 }
 
 function injectPage(html, page, version) {
-  if (page === 'landing.html') {
+  // 公开免登录页：只做版本 stamp，不注入登录态检测等适配层。
+  if (page === 'landing.html' || page === 'payment.html') {
     return versionPageAssets(versionPageRelease(html, version), version)
   }
   const retiredSingleDeepRedirectShell = page === 'question-training.html'
