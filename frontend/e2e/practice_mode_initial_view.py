@@ -15,7 +15,7 @@ with sync_playwright() as playwright:
 
         assert page.locator("#practiceLobbyTitle").inner_text() == "开始练习"
         assert page.locator(".practice-mode-card").count() == 4
-        page.locator(".practice-lobby-sidebar").wait_for(state="visible")
+        page.locator("#practiceHallCategories").wait_for(state="visible")
         expect(page.locator("#practiceRecentPanel")).to_have_count(0)
         expect(page.locator(".practice-recent")).to_have_count(0)
         page.locator("#practicePaperLibrary").wait_for(state="attached")
