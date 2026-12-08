@@ -22,6 +22,7 @@ def run_full_ui(base, out, username):
      graph={'nodes':[{'id':'a','title':'上游','geometry':{'x':320,'y':300,'width':200,'height':120}},{'id':'b','title':'下游','geometry':{'x':1000,'y':300,'width':200,'height':120}},{'id':'c','title':'替换端点','geometry':{'x':1000,'y':650,'width':200,'height':120}}],'links':[],'viewport':{'x':0,'y':0,'scale':1}}
      r=ctx.request.post(base+'/api/v1/files',data={'name':'连线完整UI-'+username+'-'+uuid.uuid4().hex[:6],'graphData':graph});assert r.ok;fid=r.json()['file']['id'];assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':fid}).ok
      page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));ctx.tracing.start(screenshots=True,snapshots=True,sources=True)
+     page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
      def ready():
       page.wait_for_function('!!window.KGGraphFileTabs && !KGGraphFileTabs.isSwitching()')
       for s in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:
@@ -116,6 +117,7 @@ def run_readonly_ui(base, out):
      b=p.chromium.launch(channel='chrome');ctx=b.new_context(viewport={'width':1680,'height':1050});assert ctx.request.post(base+'/api/v1/auth/login',data={'username':'ink-viewer','password':'ink-browser-test'}).ok
      before=ctx.request.get(base+'/api/v1/files/role-graph-ink-viewer').json()['graphData'];assert len(before['links'])==1
      page=ctx.new_page();errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.goto(base+'/index.html',wait_until='networkidle');page.wait_for_function('!!window.KGGraphFileTabs&&!KGGraphFileTabs.isSwitching()')
+     page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
      for s in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:
       if page.locator(s).is_visible():page.locator(s).click()
      page.wait_for_function('window.KGRolePermissions?.currentRole?.()==="viewer" && state.nodes.some(n=>n.id==="ro-a")');initial=page.evaluate('({body:document.body.className,role:KGRolePermissions.currentRole(),canEdit:KGRolePermissions.can("editGraph"),links:state.links,bootstrapReadOnly:window.__KG_DIRECT_BOOTSTRAP__?.readOnly})');print(initial,flush=True);page.screenshot(path=str(out/'readonly-probe.png'));assert page.locator('#addBtn').count()==0 or not page.locator('#addBtn').is_visible()
@@ -172,6 +174,7 @@ def main():
         fid=r.json()['file']['id']
         assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':fid}).ok
         page=ctx.new_page();errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         page.goto(base+'/index.html',wait_until='networkidle')
         page.wait_for_function('!!window.KGGraphFileTabs && !!window.KGGraphModel')
         for selector in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:

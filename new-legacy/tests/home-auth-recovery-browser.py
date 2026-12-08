@@ -24,6 +24,7 @@ with sync_playwright() as pw:
     context=browser.new_context(viewport={'width':1440,'height':1000});login(context,username)
     assert context.request.get(BASE+'/api/v1/files').json()['files']==[]
     page=context.new_page();page.set_default_timeout(10000);errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     creates=[];page.on('request',lambda request:creates.append(request.url) if request.method=='POST' and urlparse(request.url).path=='/api/v1/files' else None)
     page.goto(BASE+'/index.html?mode=free',wait_until='networkidle');dismiss(page)
     page.wait_for_function('window.KGHomeInk && window.KGGraphFileRemoteAdapter?.isInitialized() && !KGGraphFileTabs.isSwitching()')

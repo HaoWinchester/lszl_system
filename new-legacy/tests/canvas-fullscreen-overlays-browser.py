@@ -9,6 +9,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(channel='chrome');ctx=b.new_context(viewport={'width':1440,'height':1000});assert ctx.request.post(base+'/api/v1/auth/login',data={'username':'ink-browser','password':'ink-browser-test'}).ok
  for mode,path,trigger,view,full in [('graph','/index.html','#homeInkBtn','#stage','#canvasFullscreenBtn'),('workspace','/question-workspace.html?paperId=ink-paper&releaseId=ink-release','#qwInkBtn','#qwCanvasViewport','[data-uc-fullscreen]'),('recall','/knowledge-recall.html?questionId=ink-question-2&bankId=ink-bank&paperId=ink-paper&releaseId=ink-release','#krInkBtn','#krViewport','[data-uc-fullscreen]')]:
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(base+path,wait_until='networkidle')
+  page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
   for sel in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:
    if page.locator(sel).is_visible():page.locator(sel).click()
   if mode=='graph':

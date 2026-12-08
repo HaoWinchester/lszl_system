@@ -26,6 +26,7 @@ with sync_playwright() as pw:
     assert created.ok,(created.status,created.text())
     context=browser.new_context(viewport={'width':1440,'height':1000});login(context,user)
     page=context.new_page();page.set_default_timeout(10000);errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     page.goto(BASE+'/question-workspace.html?paperId=ink-paper&releaseId=ink-release',wait_until='networkidle');dismiss(page)
     page.wait_for_function('window.KGMultiQuestionWorkspace?.activeWorkspace() && document.body.dataset.qwReadonly==="0"')
     card=page.evaluate("KGPersonalSynthesisCardApi.create({title:'原始个人归纳标题',content:'原始个人归纳内容',synthesisType:'principle'})")

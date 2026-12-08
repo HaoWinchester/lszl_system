@@ -65,6 +65,7 @@ def persisted(context,base,kind):
 
 def check_page(context,base,kind):
     page=context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(base+(RECALL if kind=='recall' else WORKSPACE),wait_until='networkidle')
@@ -300,6 +301,7 @@ def check_viewer(browser,base):
     assert context.request.post(base+'/api/v1/auth/login',data={'username':'ink-viewer','password':'ink-browser-test'}).ok
     for kind,url in [('workspace',WORKSPACE+'&workspace=viewer-workspace'),('recall',RECALL)]:
         page=context.new_page()
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto(base+url,wait_until='networkidle')
@@ -328,6 +330,7 @@ def check_recall_readonly(context,base):
     # The existing viewer policy permits only a built-in demo. Exercise the
     # page's readonly-session branch while keeping real DB ink/read requests.
     page=context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     errors=[]
     writes=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
@@ -352,6 +355,7 @@ def check_recall_readonly(context,base):
 
 def check_recall_reset(context,base):
     page=context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     page.goto(base+RECALL,wait_until='networkidle')
     stroke_count(page,4)
     page.locator('#krResetBtn').click();respond_dialog(page,'确定清除这道题已回忆的全部知识点和笔迹吗？',accept=False);stroke_count(page,4)
@@ -363,6 +367,7 @@ def check_recall_reset(context,base):
 
 def check_switch_save_barriers(context,base,kind):
     page=context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
     if kind=='workspace':

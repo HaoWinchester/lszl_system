@@ -20,6 +20,7 @@ def main():
         graph={'nodes':[{'id':i,'title':i,'notes':'备注','imageData':'keep-image','questionIds':['q1'],'x':x,'y':y} for i,x,y in [('a',400,300),('b',650,300),('c',650,550),('d',900,550),('e',1000,750)]],'links':[{'id':'ab','from':'a','to':'b','hierarchy':True,'fromPort':'left','toPort':'top','pathStyle':'curve','curveControls':[{'x':300,'y':100},{'x':850,'y':120}]},{'id':'ac','from':'a','to':'c'},{'id':'bd','from':'b','to':'d','hierarchy':True},{'id':'cd','from':'c','to':'d'},{'id':'da','from':'d','to':'a'}]}
         r=ctx.request.post(base+'/api/v1/files',data={'name':'布局'+uuid.uuid4().hex[:6],'graphData':graph});assert r.ok;file=r.json()['file'];assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':file['id']}).ok
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(base+'/index.html',wait_until='networkidle')
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         for selector in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:
             if page.locator(selector).is_visible():page.locator(selector).click()
         page.locator('.graph-mode-trigger').click();page.locator('[data-graph-mode-option="professional"]').click();page.wait_for_function('!KGGraphFileTabs.isSwitching()')

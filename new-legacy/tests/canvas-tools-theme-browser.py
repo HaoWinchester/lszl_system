@@ -36,6 +36,9 @@ with sync_playwright() as pw:
   c=browser.new_context(viewport={'width':width,'height':900},has_touch=width<700)
   assert c.request.post(a.base_url+'/api/v1/auth/login',data={'username':'ink-browser','password':'ink-browser-test'}).ok
   if a.source:c.route('**/*',overlay)
+
+  # 预置“不再显示”语言提示标记，避免引导浮层拦截画笔工具点击。
+  c.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
   page=c.new_page();page.set_default_timeout(10000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.set_viewport_size({'width':1440,'height':900});page.goto(a.base_url+'/index.html',wait_until='networkidle')
   # Actual releases show the first-visit learning chooser before canvas tools are usable.

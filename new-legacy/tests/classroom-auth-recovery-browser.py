@@ -130,6 +130,7 @@ def check_classroom(browser, base, mode, checks):
     file_id = created.json()['file']['id']
     assert context.request.put(base + '/api/v1/files/current', data={'fileId': file_id}).ok
     page = context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     errors, responses, login_requests, navigations = [], [], [], []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('framenavigated', lambda frame: navigations.append(frame.url) if frame == page.main_frame else None)
@@ -290,6 +291,7 @@ def check_readonly(browser, base, checks):
     context = browser.new_context(viewport={'width': 1440, 'height': 1000})
     assert context.request.post(base + '/api/v1/auth/login', data={'username': 'ink-viewer', 'password': PASSWORD}).ok
     page = context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     for mode in MODES:
         url = MODES[mode][0] + ('&workspace=viewer-workspace' if mode == 'workspace' else '')
         before_url = {
@@ -347,6 +349,7 @@ def check_auth_pages(browser, base, checks):
     for index, path in enumerate(paths):
         context = browser.new_context(viewport={'width': 1440, 'height': 1000})
         page = context.new_page()
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         page.goto(base + path, wait_until='networkidle')
         dismiss_overlays(page)
         # Protected guest data may legitimately open login during bootstrap.
@@ -408,7 +411,9 @@ def check_cross_tab(browser, base, checks):
     assert context.request.put(base + '/api/v1/files/current', data={'fileId': file_id}).ok
     context.tracing.start(screenshots=True, snapshots=True)
     page = context.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     other = context.new_page()
+    other.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     try:
         toolbar = prepare(page, base, 'home')
         original_url = page.url

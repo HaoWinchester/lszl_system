@@ -30,6 +30,7 @@ def main():
             files.append(response.json()['file'])
         assert context.request.put(base+'/api/v1/files/current',data={'fileId':files[0]['id']}).ok
         page = context.new_page()
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         errors = []
         page.on('pageerror',lambda error:errors.append(str(error)))
         def manager():

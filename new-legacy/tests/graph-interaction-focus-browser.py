@@ -24,6 +24,7 @@ def main():
             r=ctx.request.post(base+'/api/v1/files',data={'name':f'交互回归{i}-{suffix}','graphData':graph});assert r.ok;files.append(r.json()['file'])
         fid=files[0]['id'];assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':fid}).ok
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         def ready():
             page.wait_for_load_state('networkidle');page.wait_for_function('!!window.KGGraphFileTabs && !!window.KGGraphModel')
             for selector in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:

@@ -21,6 +21,7 @@ with sync_playwright() as p:
     modes=[('home','/index.html','#homeInkBtn'),('recall','/knowledge-recall.html?questionId=ink-question-1&bankId=ink-bank&paperId=ink-paper&releaseId=ink-release','#krInkBtn'),('workspace','/question-workspace.html?paperId=ink-paper&releaseId=ink-release','#qwInkBtn')]
     for mode,path,trigger in modes:
         page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(BASE+path,wait_until='networkidle')
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         if mode=='home':
             for sel in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:
                 if page.locator(sel).is_visible():page.locator(sel).click()

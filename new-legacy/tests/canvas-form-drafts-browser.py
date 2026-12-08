@@ -273,6 +273,7 @@ def main():
                 context = browser.new_context(viewport={'width': 1440, 'height': 1000})
                 login(context, base)
                 page = context.new_page()
+                page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
                 events, errors = [], []
                 page.on('request', lambda request: events.append({'path': urlparse(request.url).path, 'method': request.method}))
                 page.on('pageerror', lambda error: errors.append(str(error)))

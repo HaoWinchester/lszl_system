@@ -37,6 +37,7 @@ def check_account_switch(p, browser, base):
         logged_in = context.request.post(base+'/api/v1/auth/login', data={'username': 'ink-browser', 'password': 'ink-browser-test'})
         assert logged_in.ok, logged_in.text()
         page = context.new_page()
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         page.goto(base+'/question-workspace.html?paperId=ink-paper&releaseId=ink-release&workspace=account-source-'+uuid4().hex[:12], wait_until='domcontentloaded')
         page.wait_for_function('window.KGWorkspaceInk && window.KGMultiQuestionWorkspace?.getState().questionCount > 0 && KGMultiQuestionWorkspace.activeWorkspace() && !KGMultiQuestionWorkspace.getState().readonly')
         page.evaluate('KGCanvasWorkspaceAdapter.flush({throwOnError:true})')
@@ -113,6 +114,7 @@ def check_case_width_diagnostics(p, browser, base):
         release=response.json()['release']
         assert student.request.post(base+'/api/v1/auth/login',data={'username':'ink-student','password':'ink-browser-test'}).ok
         page=student.new_page()
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         page.goto(base+'/question-workspace.html?paperId='+release['paperId']+'&releaseId='+release['releaseId']+'&workspace=width-'+token,wait_until='networkidle')
         page.wait_for_function('window.KGMultiQuestionWorkspace?.getState().questionCount===3 && !KGMultiQuestionWorkspace.getState().readonly')
         for row in rows:
@@ -154,6 +156,7 @@ def main():
         errors = []
         for suffix in ('', '-2'):
             page = context.new_page()
+            page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(base+f'/question-workspace.html?paperId=ink-paper{suffix}&releaseId=ink-release{suffix}&workspace=multitab{suffix}', wait_until='domcontentloaded')
             page.wait_for_function('window.KGWorkspaceInk && window.KGMultiQuestionWorkspace?.getState().questionCount > 0')
@@ -167,6 +170,7 @@ def main():
                 page.wait_for_timeout(1000)
                 page.evaluate('window.observedCard = document.querySelector(".qw-question-card")')
                 other = context.new_page()
+                other.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
                 other.goto(base+'/VERSION')
                 other.evaluate("localStorage.setItem('kg_multi_question_paper_selection_v1__ink-browser', 'ink-paper-2')")
                 page.wait_for_timeout(1500)

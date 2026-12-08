@@ -56,6 +56,7 @@ def standalone(browser, out):
                         ('teacher', 'teacher'), ('admin', 'admin'),
                         ('viewer', 'viewer'), ('guest', None)]:
         page = browser.new_page(viewport={'width': 1440, 'height': 900})
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_content('<style>#authModal{display:none}#authModal.show{display:block}</style>'
@@ -99,6 +100,7 @@ def api(browser, base, out):
     ctx = browser.new_context(viewport={'width': 1440, 'height': 1000})
     ctx.tracing.start(screenshots=True, snapshots=True, sources=True)
     page = ctx.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     try:

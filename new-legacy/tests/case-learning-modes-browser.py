@@ -40,6 +40,7 @@ with sync_playwright() as p:
     student = browser.new_context(viewport={'width': 1440, 'height': 1000})
     assert student.request.post(base+'/api/v1/auth/login', data={'username': 'ink-student', 'password': 'ink-browser-test'}).ok
     page = student.new_page()
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     for row in snapshots:

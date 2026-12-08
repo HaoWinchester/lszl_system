@@ -8,6 +8,7 @@ with sync_playwright() as pw:
  graph={'nodes':[{'id':'a','title':'起点','geometry':{'x':300,'y':180,'width':180,'height':100}},{'id':'b','title':'终点','geometry':{'x':750,'y':580,'width':180,'height':100}}], 'links':[{'id':'one','from':'a','to':'b','fromPort':'bottom','toPort':'top','pathStyle':'elbow','arrowStyle':'both','waypoints':[{'x':390,'y':430},{'x':840,'y':430}]},{'id':'two','from':'a','to':'b','fromPort':'bottom','toPort':'top','pathStyle':'elbow','arrowStyle':'end','waypoints':[{'x':390,'y':442},{'x':840,'y':442}]}],'viewport':{'x':0,'y':0,'scale':1}}
  r=ctx.request.post(base+'/api/v1/files',data={'name':'route-contract-'+uuid.uuid4().hex[:8],'graphData':graph});assert r.ok;fid=r.json()['file']['id'];assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':fid}).ok
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
  def ready():
   page.wait_for_function('!!window.KGGraphFileTabs&&!KGGraphFileTabs.isSwitching()')
   for s in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:

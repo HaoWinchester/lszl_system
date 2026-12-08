@@ -21,6 +21,7 @@ with sync_playwright() as pw:
     single=f'/api/v1/graph-questions/files/{file}/nodes/'
     call('put',single+'a/bindings',{'expectedFileRevision':1,'questionIds':[questions[0]]});call('put','/api/v1/files/current',{'fileId':file})
     page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     def ready():
         page.goto(base+'/index.html',wait_until='networkidle')
         for s in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:
@@ -124,7 +125,7 @@ with sync_playwright() as pw:
     page.screenshot(path=str(OUT/'batch-mobile-reading.png'))
     page.set_viewport_size({'width':1440,'height':1000});button.click();page.keyboard.press('Escape');expect(modal).to_be_hidden()
     # Admin is permitted; students and viewers are blocked by the UI as well as API tests.
-    view=browser.new_context();assert view.request.post(base+'/api/v1/auth/login',data={'username':'ink-viewer','password':'ink-browser-test'}).ok
+    view=browser.new_context();view.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}");assert view.request.post(base+'/api/v1/auth/login',data={'username':'ink-viewer','password':'ink-browser-test'}).ok
     vp=view.new_page();vp.goto(base+'/index.html',wait_until='networkidle');expect(vp.locator('#graphQuestionBatchBtn')).to_be_hidden();view.close()
     assert not errors,errors
     (OUT/'batch-browser-results.json').write_text(json.dumps({'added':2,'previewWrites':0,'roles':'teacher allowed, viewer hidden','checks':['all/selected/custom/search/clear','count validation','subset confirm, preserved existing, reload','zero matches/full card','503 retry','390px/Escape','zero JS errors']},ensure_ascii=False,indent=2))

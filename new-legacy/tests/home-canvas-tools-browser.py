@@ -20,6 +20,7 @@ def main():
         response=ctx.request.post(base+'/api/v1/files',data={'name':'画笔截图验证','graphData':graph});assert response.ok,response.text()
         fid=response.json()['file']['id'];assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':fid}).ok
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
         page.goto(base+'/index.html',wait_until='networkidle')
         if page.locator('#learningEntryDismissBtn').is_visible(): page.locator('#learningEntryDismissBtn').click()
         page.wait_for_timeout(600)

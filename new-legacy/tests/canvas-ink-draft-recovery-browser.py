@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(headless=True, executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
     page=browser.new_page(viewport={'width':1100,'height':780})
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     page.set_content('<style>#view{position:relative;width:1000px;height:680px}#world{position:absolute}</style><div id="view"><div id="world"></div></div>')
     page.add_style_tag(content=(ROOT/'styles/canvas-ink.css').read_text())
     for name in ['83-canvas-history-controller.js','dom-interaction.js','text-box-geometry.js','text-edit-session.js','94-canvas-ink.js']:

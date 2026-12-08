@@ -10,6 +10,7 @@ with sync_playwright() as pw:
  graph={'nodes':[{'id':'a','title':'学习计划','x':400,'y':220},{'id':'b','title':'理解知识','x':780,'y':520}], 'links':[{'id':'ab','from':'a','to':'b','pathStyle':'curve'}], 'elements':[{'id':'old','elementType':'text','text':'历史文字','x':820,'y':120,'width':180,'height':80,'fontSize':20,'manualSize':True}], 'viewport':{'x':0,'y':0,'scale':1}}
  r=ctx.request.post(base+'/api/v1/files',data={'name':'控件回归'+uuid.uuid4().hex[:8],'graphData':graph});assert r.ok;fid=r.json()['file']['id'];assert ctx.request.put(base+'/api/v1/files/current',data={'fileId':fid}).ok
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
  def ready():
   page.wait_for_function('!!window.KGHomeInk&&!KGGraphFileTabs.isSwitching()')
   for s in ['#learningEntryDismissBtn','.tour-skip','#hideHelpBtn']:

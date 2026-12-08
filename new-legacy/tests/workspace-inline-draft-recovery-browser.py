@@ -8,6 +8,7 @@ library_listener=source[source.index("    global.addEventListener('kg-personal-s
 function=source[source.index('  function beginInlineNodeEdit('):source.index('  function beginGroupTitleEdit(',source.index('  function beginInlineNodeEdit('))]
 def setup(browser,*,field='title',personal=True):
     page=browser.new_page();page.set_content('<article id="card"><h3 id="edit"></h3><p id="other"></p></article>')
+    page.add_init_script("try{localStorage.setItem('kg_question_language_hint_dismissed_v1','1')}catch(e){}")
     page.evaluate('''({personal})=>{window.owner='teacher';window.mode='401';window.calls=[];window.notices=[];
     const node={id:'n1',nodeType:'synthesis-card',cardType:'user',title:'原始标题',content:'原始内容',height:180,...(personal?{personalCardId:'pc1',personalCardRevision:1}:{})};
     window.state={workspaceId:'w1',workspaceSession:1,workspace:{id:'w1',nodes:{n1:node}},cards:new Map(),inlineEdit:null};
