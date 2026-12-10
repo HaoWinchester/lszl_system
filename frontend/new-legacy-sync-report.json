@@ -1,10 +1,14 @@
 {
   "schemaVersion": 1,
   "fromVersion": "v9.0-p4.1.523",
-  "toVersion": "v9.0-p4.1.523",
+  "toVersion": "v9.0-p4.1.524",
   "changes": {
     "added": [],
-    "changed": [],
+    "changed": [
+      "VERSION",
+      "content-prep-studio/dist/content-prep.html",
+      "src/practice/hall-catalog.js"
+    ],
     "removed": []
   },
   "incompatible": []
