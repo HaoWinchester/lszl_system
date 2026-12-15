@@ -105,6 +105,7 @@
     const panel=modal.querySelector('.wechat-login-panel');
     if(panel){panel.hidden=true;panel.innerHTML=''}
     message('');
+    global.KGForgotPasswordView?.resetOnDialogClose?.();
     return true;
   }
   function readCredentials(){

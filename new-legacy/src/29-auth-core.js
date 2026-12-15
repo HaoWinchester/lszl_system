@@ -129,7 +129,10 @@
         logout: String(raw.endpoints?.logout || "/api/auth/logout"),
         session: String(raw.endpoints?.session || "/api/auth/session"),
         profile: String(raw.endpoints?.profile || raw.endpoints?.session || "/api/auth/session"),
-        referral: String(raw.endpoints?.referral || "/api/v1/auth/me/referral")
+        referral: String(raw.endpoints?.referral || "/api/v1/auth/me/referral"),
+        passwordResetRequest: String(raw.endpoints?.passwordResetRequest || "/api/v1/auth/password/reset-request"),
+        passwordResetConfirm: String(raw.endpoints?.passwordResetConfirm || "/api/v1/auth/password/reset-confirm"),
+        emailBindCode: String(raw.endpoints?.emailBindCode || "/api/v1/auth/email/bind-code")
       },
       credentials: String(raw.credentials || "include"),
       allowLocalRegistration: raw.allowLocalRegistration !== false
@@ -362,15 +365,22 @@
     if(config.mode!=='remote')throw new Error('推荐码需要连接账号服务器');
     return remoteRequest(config.endpoints.referral,{method:create?'POST':'GET'});
   }
+  function readAuthEmail(){
+    if(typeof document==='undefined')return '';
+    const input=document.getElementById('authEmail');
+    return String(input?input.value:'').trim();
+  }
   async function register(username,password,context={}){
     username=cleanUsername(username);password=String(password||"");
     if(username.length<2)return {ok:false,message:"用户名至少需要 2 个字符。"};
     if(password.length<4)return {ok:false,message:"密码至少需要 4 个字符。"};
+    const email=String(context.email??readAuthEmail()).trim();
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return {ok:false,message:"邮箱格式不正确，请检查后重试。"};
     if(window.KGAuthRecovery&&await window.KGAuthRecovery.beforeLogin(username)===false)return {ok:false,message:'当前课堂尚未保存，请先使用原账号重新登录并保存。'};
     const config=providerConfig();
     if(config.mode==="remote"){
       try{
-        const payload=await remoteRequest(config.endpoints.register,{body:{username,password,acceptedTermsVersion:context.acceptedTermsVersion||undefined,referralCode:context.referralCode??readReferralCode(),context}});
+        const payload=await remoteRequest(config.endpoints.register,{body:{username,password,email:email||undefined,acceptedTermsVersion:context.acceptedTermsVersion||undefined,referralCode:context.referralCode??readReferralCode(),context}});
         const user=normalizeUser(payload.user?.username||payload.username||username,{...(payload.user||{}),username:payload.user?.username||payload.username||username,source:"remote"});
         if(window.KGAuthRecovery&&await window.KGAuthRecovery.beforeLogin(user.username,{phase:'post-auth'})===false){
           window.KGAuthRecovery.observe({status:401},window.KGAuthRecovery.capture(),{source:'register-new-draft'});
@@ -463,6 +473,7 @@
       const payload=await remoteRequest(providerConfig().endpoints.profile,{method:"PUT",body:{
         display_name:patch.displayName,
         email:patch.email,
+        email_code:patch.emailCode||undefined,
         phone:patch.phone,
         subject:patch.subject,
         tags:patch.tags,
@@ -483,6 +494,39 @@
     const sameOriginSecure=!config.baseUrl&&String(globalThis.location?.protocol||'')==='https:';
     const remoteSecure=!!config.baseUrl&&/^https:\/\//i.test(config.baseUrl);
     return {mode:config.mode,remote:config.mode==="remote",baseUrl:config.baseUrl,productionReady:config.mode==="remote"&&(sameOriginSecure||remoteSecure),localCredentialsStored:config.mode==="local-demo"};
+  }
+  function requireRemoteForEmailCode(){
+    if(providerConfig().mode!=="remote")throw new Error("邮箱验证码需要连接账号服务器");
+  }
+  async function requestPasswordReset(email){
+    requireRemoteForEmailCode();
+    const value=String(email||"").trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return {ok:false,message:"请输入正确的邮箱地址。"};
+    try{
+      const payload=await remoteRequest(providerConfig().endpoints.passwordResetRequest,{body:{email:value}});
+      return {ok:true,message:String(payload.message||"若该邮箱已绑定账号，验证码已发送"),expiresIn:Number(payload.expiresIn||0)};
+    }catch(error){return {ok:false,message:String(error?.message||error)}}
+  }
+  async function confirmPasswordReset({email,code,newPassword}={}){
+    requireRemoteForEmailCode();
+    const value=String(email||"").trim();
+    const codeValue=String(code||"").trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return {ok:false,message:"请输入正确的邮箱地址。"};
+    if(!/^\d{4,8}$/.test(codeValue))return {ok:false,message:"请输入邮箱收到的验证码。"};
+    if(String(newPassword||"").length<4)return {ok:false,message:"新密码至少需要 4 个字符。"};
+    try{
+      const payload=await remoteRequest(providerConfig().endpoints.passwordResetConfirm,{body:{email:value,code:codeValue,newPassword:String(newPassword)}});
+      return {ok:true,username:String(payload.username||""),message:String(payload.message||"密码已重置，请使用新密码登录")};
+    }catch(error){return {ok:false,message:String(error?.message||error)}}
+  }
+  async function requestEmailBindCode(email){
+    requireRemoteForEmailCode();
+    const value=String(email||"").trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return {ok:false,message:"请输入正确的邮箱地址。"};
+    try{
+      const payload=await remoteRequest(providerConfig().endpoints.emailBindCode,{body:{email:value}});
+      return {ok:true,message:String(payload.message||"验证码已发送，请查收邮件"),expiresIn:Number(payload.expiresIn||0)};
+    }catch(error){return {ok:false,message:String(error?.message||error)}}
   }
   function fmtTime(ts){
     if(!ts) return "—";
@@ -533,6 +577,9 @@
     logout,
     refreshSession,
     updateProfile,
+    requestPasswordReset,
+    confirmPasswordReset,
+    requestEmailBindCode,
     fmtTime
   };
 })();

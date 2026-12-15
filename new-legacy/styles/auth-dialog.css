@@ -87,3 +87,8 @@
 #authModal .wechat-login-copy{text-align:center}
 #authModal .wechat-login-copy strong{display:block;margin-bottom:6px;color:#14532d;font-size:15px;font-weight:900}
 #authModal .wechat-login-copy p{margin:0 0 12px;color:#64748b;font-size:13px;line-height:1.5}
+
+/* 忘记密码（邮箱验证码找回）入口与视图（31-forgot-password-view.js 注入） */
+#authModal .auth-forgot-row{margin-top:10px;text-align:right}
+#authModal .auth-forgot-link{border:0;background:none;box-shadow:none;padding:2px 4px;color:#2563eb;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
+#authModal .auth-forgot-link:hover{box-shadow:none;text-decoration:underline}

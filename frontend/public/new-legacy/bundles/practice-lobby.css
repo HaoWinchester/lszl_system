@@ -3700,6 +3700,13 @@ g.is-batch-selected .edge-visible{
 .uc-dialog .uc-referral-fields input{width:100%;min-width:0;text-overflow:ellipsis}
 .uc-dialog .uc-referral-fields .uc-button{margin-left:0}
 @media(max-width:610px){.uc-dialog .uc-referral-card .uc-card-content{flex-basis:calc(100% - 70px)}.uc-dialog .uc-referral-fields{grid-template-columns:minmax(0,1fr)}.uc-dialog .uc-referral-fields .uc-button{justify-self:start;margin-left:0}}
+
+/* 邮箱变更验证码确认（一邮箱绑一账号） */
+.uc-dialog .uc-email-code-row{gap:8px}
+.uc-dialog .uc-email-code-inline{display:flex;gap:8px;align-items:center}
+.uc-dialog .uc-email-code-inline input{flex:1;min-width:0}
+.uc-dialog .uc-email-code-inline .uc-button{white-space:nowrap;padding:0 14px;height:48px;font-size:14px}
+.uc-dialog .uc-email-code-note{grid-column:1/-1;color:#8a94a6;font-size:12px;font-weight:400;font-style:normal;line-height:1.5}
 /* style: styles/membership-ui.css */
 /* 会员中心成品稿：所有规则限定在会员弹窗内，避免影响图谱工作区。 */
 .membership-ui-backdrop{z-index:2147483300;background:rgba(29,42,58,.42);backdrop-filter:blur(8px)}

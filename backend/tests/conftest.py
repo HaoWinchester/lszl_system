@@ -12,6 +12,7 @@ import atexit
 import asyncio
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from urllib.parse import urlencode
@@ -137,6 +138,21 @@ from app.main import (  # noqa: E402
 # 本地 .env 可能临时开启 CONTENT_PREP_VALIDATION_DISABLED(dev 提速),但测试永远跑默认校验路径;
 # 需要开关行为的测试(test_content_prep_validation_switch)自行显式设置。
 settings.CONTENT_PREP_VALIDATION_DISABLED = False
+
+
+@pytest.fixture()
+def captured_mail(monkeypatch):
+    """捕获 mailer.send_email 的 (收件人, 主题, 6 位验证码)，不发真实邮件。"""
+    from app.services import mailer
+
+    sent: list[tuple[str, str, str | None]] = []
+
+    async def fake_send(to, subject, html):
+        match = re.search(r">(\d{6})<", html)
+        sent.append((to, subject, match.group(1) if match else None))
+
+    monkeypatch.setattr(mailer, "send_email", fake_send)
+    return sent
 
 
 @pytest.fixture(autouse=True)

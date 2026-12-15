@@ -51,3 +51,36 @@ for(const page of ['privacy-policy.html','terms-of-service.html']){
 }
 
 console.log('shared-auth-dialog-static-ok');
+
+// ---- 邮箱找回密码（31-forgot-password-view.js + auth-core 邮箱能力）----
+const forgotPath = path.join(root, 'src/31-forgot-password-view.js');
+assert.ok(fs.existsSync(forgotPath), 'the shared forgot-password view module must exist');
+const forgot = read('src/31-forgot-password-view.js');
+for (const name of ['KGForgotPasswordView', 'authEmail', 'authForgotView', 'authForgotSendBtn', 'authForgotResetBtn', 'authForgotEmail', 'authForgotCode', 'authForgotNewPassword']) {
+  assert.match(forgot, new RegExp(`\\b${name}\\b`), `forgot-password view must wire ${name}`);
+}
+assert.match(forgot, /requestPasswordReset/, 'forgot view must call the auth core reset request');
+assert.match(forgot, /confirmPasswordReset/, 'forgot view must call the auth core reset confirm');
+
+for (const page of [...targetPages, ...standalonePages]) {
+  const html = read(page);
+  assert.ok(
+    html.indexOf('src/31-forgot-password-view.js') > html.indexOf('src/29-auth-core.js'),
+    `${page} must load the forgot-password view after the auth core`,
+  );
+}
+
+const authCore = read('src/29-auth-core.js');
+for (const endpoint of ['passwordResetRequest', 'passwordResetConfirm', 'emailBindCode']) {
+  assert.match(authCore, new RegExp(`${endpoint}\\s*:`), `auth core must declare the ${endpoint} endpoint`);
+}
+assert.match(authCore, /email:\s*email\|\|undefined/, 'auth core must forward the optional register email');
+assert.match(authCore, /email_code:\s*patch\.emailCode\|\|undefined/, 'auth core must forward the email change code');
+
+const userCenter = read('src/33-user-center.js');
+for (const id of ['ucEmailCodeRow', 'ucEmailCode', 'ucSendEmailCodeBtn']) {
+  assert.match(userCenter, new RegExp(`\\b${id}\\b`), `user center must expose ${id} for email-change verification`);
+}
+assert.match(userCenter, /requestEmailBindCode/, 'user center must request the email bind code');
+
+console.log('shared-auth-dialog-forgot-password-ok');

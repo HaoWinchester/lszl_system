@@ -30,6 +30,12 @@ class User(Base):
             unique=True,
             postgresql_where=text("wechat ->> 'openid' IS NOT NULL"),
         ),
+        Index(
+            "uq_users_email_active",
+            "email",
+            unique=True,
+            postgresql_where=text("email IS NOT NULL"),
+        ),
     )
 
     username: Mapped[str] = mapped_column(String(64), primary_key=True)

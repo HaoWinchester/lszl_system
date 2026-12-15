@@ -49,6 +49,7 @@
     if(!modal)return false;
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden','true');
+    global.KGForgotPasswordView?.resetOnDialogClose?.();
     return true;
   }
   function renderStatus(){
