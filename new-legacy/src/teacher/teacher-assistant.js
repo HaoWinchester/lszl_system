@@ -95,7 +95,7 @@
       : next.findLastIndex(row => match(row) && row.status === 'running' && (!data.uploadId || row.uploadId === data.uploadId));
     if (index < 0) {
       index = next.length;
-      next.push({ origin, name: data.name, uploadId: data.uploadId, label: (data.label || ({ read_file: '读取文件', read_image: '查看图片', prepare_import: '生成预览', list_files: '核对附件' })[data.name] || '处理教学内容').replace(/^正在/, ''), count: 0 });
+      next.push({ origin, name: data.name, uploadId: data.uploadId, label: (data.label || ({ read_file: '读取文件', read_image: '查看图片', prepare_import: '生成预览', list_files: '核对附件', list_papers: '查询试卷', get_paper: '读取试卷', update_paper_content: '更新试卷题目', update_question_content: '修改题目内容', set_paper_published: '上架/下架试卷' })[data.name] || '处理教学内容').replace(/^正在/, ''), count: 0 });
     }
     const row = next[index];
     row.status = event.type === 'tool_start' ? 'running' : data.ok === false ? 'failed' : 'succeeded';

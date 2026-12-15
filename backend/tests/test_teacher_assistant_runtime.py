@@ -427,7 +427,8 @@ runpy.run_module('app.services.teacher_assistant_mcp',run_name='__main__')
     assert process.returncode==0,process.stderr
     messages=[json.loads(line) for line in process.stdout.splitlines()]
     assert messages[0]['result']['capabilities']=={'tools':{}}
-    assert {v['name'] for v in messages[1]['result']['tools']}=={'list_files','read_file','read_image','prepare_import'}
+    assert {v['name'] for v in messages[1]['result']['tools']}=={'list_files','read_file','read_image','prepare_import',
+        'list_papers','get_paper','update_paper_content','update_question_content','set_paper_published'}
 
 
 def test_pending_native_mcp_fails_before_public_answer(tmp_path,monkeypatch):
