@@ -19,9 +19,27 @@ from app.core.config import settings
 from app.core.security import now_utc
 from app.core.legal import LEGAL_CONSENT_VERSION, accepted_legal_consent
 from app.db.session import get_db
-from app.schemas.auth import AuthenticatedResponse, LoginRequest, RegisterRequest, SelfProfileUpdate, WechatAccountChoice
+from app.schemas.auth import (
+    AuthenticatedResponse,
+    EmailBindCodeRequest,
+    LoginRequest,
+    PasswordResetConfirm,
+    PasswordResetRequest,
+    RegisterRequest,
+    SelfProfileUpdate,
+    WechatAccountChoice,
+)
 from app.schemas.user import UserCreate
-from app.services import browser_session_service, system_service, user_service, wechat_service, wechat_account_service, referral_service
+from app.models.email_verify_code import PURPOSE_RESET
+from app.services import (
+    browser_session_service,
+    email_code_service,
+    system_service,
+    user_service,
+    wechat_service,
+    wechat_account_service,
+    referral_service,
+)
 from app.api.v1 import referrals
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -95,10 +113,14 @@ def _accepted_legal_consent(version: str | None) -> str | None:
 async def register(req: RegisterRequest, request: Request, db: DB):
     accepted_terms_version = _accepted_legal_consent(req.accepted_terms_version)
     ip, ua = _client_info(request)
+    normalized_email = email_code_service.normalize_email(req.email)
+    if normalized_email and not email_code_service.is_valid_email(normalized_email):
+        raise HTTPException(status_code=400, detail="邮箱格式不正确")
     data = UserCreate(
         username=req.username,
         password=req.password,
         display_name=req.display_name,
+        email=normalized_email,
         subject=req.subject,
         role="student",
         source="self-register",
@@ -210,10 +232,66 @@ async def update_me(req: SelfProfileUpdate, request: Request, user: CurrentUser,
             db, user, req, recent_wechat_auth=has_recent_wechat_password_proof(request, user.username)
         )
     except ValueError as exc:
+        await db.rollback()
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if req.new_password:
         request.session.pop("wechat_password_proof", None)
     return {"user": user_service.to_dict(updated)}
+
+
+# ---------- 邮箱验证码：忘记密码 / 绑定邮箱 ----------
+
+RESET_REQUEST_MESSAGE = "若该邮箱已绑定账号，验证码已发送"
+
+
+@router.post("/password/reset-request")
+async def password_reset_request(req: PasswordResetRequest, request: Request, db: DB):
+    """忘记密码第一步。恒定响应防枚举：未绑定/限流/SMTP 禁用均返回同文案。"""
+    ip, ua = _client_info(request)
+    email = email_code_service.normalize_email(req.email)
+    if not email_code_service.is_valid_email(email):
+        return {"message": RESET_REQUEST_MESSAGE, "expiresIn": settings.EMAIL_CODE_TTL_SECONDS}
+    try:
+        sent = await email_code_service.issue_reset_code(db, email, ip)
+    except Exception as exc:  # noqa: BLE001  SMTP 故障对客户端统一呈现
+        await db.rollback()
+        raise HTTPException(status_code=502, detail="邮件发送失败，请稍后重试") from exc
+    if sent:
+        await user_service.log_action(db, "password_reset_requested", email, "system", f"重置请求命中 {email}", ip, ua)
+        await db.commit()
+    return {"message": RESET_REQUEST_MESSAGE, "expiresIn": settings.EMAIL_CODE_TTL_SECONDS}
+
+
+@router.post("/password/reset-confirm")
+async def password_reset_confirm(req: PasswordResetConfirm, request: Request, db: DB):
+    """忘记密码第二步：验证码 + 新密码。验证通过即证明邮箱控制权，可返回账号名。"""
+    ip, ua = _client_info(request)
+    email = email_code_service.normalize_email(req.email) or ""
+    try:
+        username = await email_code_service.verify_and_consume(
+            db, email, PURPOSE_RESET, req.code
+        )
+        await user_service.reset_password_by_email(db, username, req.new_password, ip, ua)
+        await email_code_service.purge_codes(db, email)
+        await db.commit()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True, "username": username, "message": "密码已重置，请使用新密码登录"}
+
+
+@router.post("/email/bind-code")
+async def email_bind_code(req: EmailBindCodeRequest, request: Request, user: CurrentUser, db: DB):
+    """登录态请求绑定/换绑邮箱验证码。冲突与限流明确报错。"""
+    ip, ua = _client_info(request)
+    try:
+        await email_code_service.issue_bind_code(db, user, req.email, ip)
+    except ValueError as exc:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001  SMTP 故障对客户端统一呈现
+        await db.rollback()
+        raise HTTPException(status_code=502, detail="邮件发送失败，请稍后重试") from exc
+    return {"ok": True, "message": "验证码已发送，请查收邮件", "expiresIn": settings.EMAIL_CODE_TTL_SECONDS}
 
 
 # ---------- 微信扫码登录 ----------

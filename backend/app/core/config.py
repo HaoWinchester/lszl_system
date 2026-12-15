@@ -91,5 +91,23 @@ class Settings(BaseSettings):
     NEW_LEGACY_RELEASE_ROOT: str = str(PROJECT_ROOT / "frontend" / "new-legacy-releases")
     NEW_LEGACY_FALLBACK_SITE: str = str(PROJECT_ROOT / "frontend" / "public" / "new-legacy")
 
+    # 邮件发送（邮箱验证码：找回密码 / 绑定邮箱）。SMTP_ENABLED=false 时仅记日志不发信，
+    # 用于灰度上线与本地开发。凭证由部署环境 .env 提供，绝不入库、绝不回传前端。
+    SMTP_ENABLED: bool = False
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 465
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    SMTP_USE_SSL: bool = True
+
+    # 邮箱验证码策略：10 分钟有效、错 5 次作废、同邮箱 60 秒重发间隔、
+    # 同邮箱每日 10 次、同 IP 每日 20 次（防刷防爆破）。
+    EMAIL_CODE_TTL_SECONDS: int = 600
+    EMAIL_CODE_MAX_ATTEMPTS: int = 5
+    EMAIL_CODE_RESEND_INTERVAL_SECONDS: int = 60
+    EMAIL_CODE_DAILY_LIMIT_PER_EMAIL: int = 10
+    EMAIL_CODE_DAILY_LIMIT_PER_IP: int = 20
+
 
 settings = Settings()

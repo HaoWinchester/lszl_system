@@ -9,9 +9,11 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password, now_utc, uid, verify_password
+from app.models.email_verify_code import PURPOSE_BIND
 from app.models.user import ACTIVE, ADMIN, ARCHIVED, User, UserAdminLog
 from app.schemas.auth import SelfProfileUpdate
 from app.schemas.user import UserCreate, UserImport, UserUpdate
+from app.services import email_code_service
 
 VALID_ROLES = {"admin", "teacher", "student", "viewer"}
 VALID_STATUSES = {"active", "paused", "archived"}
@@ -174,6 +176,21 @@ async def list_logs(db: AsyncSession, limit: int = 100) -> list[UserAdminLog]:
 
 
 # ---------- 写操作 ----------
+async def _guard_email_available(db: AsyncSession, email: str | None, exclude: str | None = None) -> str | None:
+    """一邮箱绑一账号：返回规范化后可用邮箱；被占用抛 ValueError。"""
+    normalized = email_code_service.normalize_email(email)
+    if not normalized:
+        return None
+    if not email_code_service.is_valid_email(normalized):
+        raise ValueError("邮箱格式不正确")
+    query = select(User).where(User.email == normalized)
+    if exclude:
+        query = query.where(User.username != exclude)
+    if (await db.execute(query.limit(1))).scalar_one_or_none():
+        raise ValueError("该邮箱已被其他账号使用")
+    return normalized
+
+
 async def create_user(db: AsyncSession, data: UserCreate, actor: str = "system", *, commit: bool = True) -> User:
     if await get_by_username(db, data.username):
         raise ValueError("用户名已存在")
@@ -181,13 +198,14 @@ async def create_user(db: AsyncSession, data: UserCreate, actor: str = "system",
         raise ValueError("角色非法")
     if data.status and data.status not in VALID_STATUSES:
         raise ValueError("状态非法")
+    normalized_email = await _guard_email_available(db, data.email)
     user = User(
         username=data.username,
         password_hash=hash_password(data.password),
         role=data.role,
         status=data.status or ACTIVE,
         display_name=data.display_name,
-        email=data.email,
+        email=normalized_email,
         phone=data.phone,
         subject=data.subject or "PMP",
         tags=data.tags or [],
@@ -215,7 +233,9 @@ async def update_user(db: AsyncSession, username: str, data: UserUpdate, actor: 
         await _guard_last_admin(db, username, allow_only_when_staying_active=data.status)
         user.status = data.status
         user.archived_at = now_utc() if data.status == ARCHIVED else None
-    for f in ("display_name", "email", "phone", "subject", "note"):
+    if data.email is not None:
+        user.email = await _guard_email_available(db, data.email, exclude=username)
+    for f in ("display_name", "phone", "subject", "note"):
         v = getattr(data, f)
         if v is not None:
             setattr(user, f, v)
@@ -234,8 +254,25 @@ async def update_self_profile(
     *,
     recent_wechat_auth: bool = False,
 ) -> User:
-    if data.email and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", data.email):
+    new_email = email_code_service.normalize_email(data.email)
+    if new_email and not email_code_service.is_valid_email(new_email):
         raise ValueError("邮箱格式不正确")
+    if new_email and new_email != email_code_service.normalize_email(user.email):
+        # 一邮箱绑一账号：变更目标邮箱必须先验证码确认（真实性 + 控制权）。
+        other = (
+            await db.execute(
+                select(User).where(User.email == new_email, User.username != user.username).limit(1)
+            )
+        ).scalar_one_or_none()
+        if other:
+            raise ValueError("该邮箱已被其他账号使用")
+        if not data.email_code:
+            raise ValueError("修改邮箱需先获取邮箱验证码")
+        bound_username = await email_code_service.verify_and_consume(
+            db, new_email, PURPOSE_BIND, data.email_code
+        )
+        if bound_username != user.username:
+            raise ValueError("验证码与当前账号不匹配")
     if data.new_password:
         # Serialize first setup: a second request must see the password just set.
         user = (await db.execute(select(User).where(User.username == user.username)
@@ -246,7 +283,8 @@ async def update_self_profile(
         elif not recent_wechat_auth or not wechat_summary(user.wechat):
             raise ValueError("首次设置密码需要近期微信认证，请重新微信登录后在 10 分钟内设置。")
         user.password_hash = hash_password(data.new_password)
-    for field in ("display_name", "email", "phone", "subject", "note"):
+    user.email = new_email if data.email is not None else user.email
+    for field in ("display_name", "phone", "subject", "note"):
         value = getattr(data, field)
         if value is not None:
             setattr(user, field, value.strip())
@@ -280,6 +318,20 @@ async def reset_password(db: AsyncSession, username: str, new_password: str, act
     await db.commit()
 
 
+async def reset_password_by_email(
+    db: AsyncSession, username: str, new_password: str,
+    client_ip: str | None = None, user_agent: str | None = None,
+) -> None:
+    """邮箱验证码验证通过后的密码落库（审计 actor 即本人）。"""
+    user = await get_by_username(db, username)
+    if not user:
+        raise ValueError("用户不存在")
+    user.password_hash = hash_password(new_password)
+    await log_action(db, "password_reset_by_email", username, username, "通过邮箱验证码重置密码", client_ip, user_agent)
+    await db.commit()
+    await db.refresh(user)
+
+
 async def duplicate_user(
     db: AsyncSession, src_username: str, new_username: str, new_password: str, actor: str
 ) -> User:
@@ -293,7 +345,8 @@ async def duplicate_user(
         role=src.role,
         status=ACTIVE,
         display_name=copied_display_name,
-        email=src.email,
+        # 一邮箱绑一账号：副本不继承邮箱，避免唯一索引冲突。
+        email=None,
         phone=src.phone,
         subject=src.subject,
         tags=list(src.tags or []),
@@ -417,11 +470,22 @@ async def build_export(db: AsyncSession, usernames: list[str] | None = None) -> 
 async def import_users(db: AsyncSession, payload: UserImport, actor: str) -> tuple[int, int]:
     added = 0
     skipped = 0
+    seen_emails: set[str] = set()
     for rec in payload.users:
         un = rec.username
         if not un or await get_by_username(db, un):
             skipped += 1
             continue
+        normalized_email = email_code_service.normalize_email(rec.email)
+        if normalized_email is not None:
+            if (
+                not email_code_service.is_valid_email(normalized_email)
+                or normalized_email in seen_emails
+                or (await db.execute(select(User).where(User.email == normalized_email).limit(1))).scalar_one_or_none()
+            ):
+                skipped += 1
+                continue
+            seen_emails.add(normalized_email)
         role = rec.role if rec.role in VALID_ROLES else "student"
         status = rec.status if rec.status in VALID_STATUSES else ACTIVE
         db.add(
@@ -431,7 +495,7 @@ async def import_users(db: AsyncSession, payload: UserImport, actor: str) -> tup
                 role=role,
                 status=status,
                 display_name=rec.display_name,
-                email=rec.email,
+                email=normalized_email,
                 phone=rec.phone,
                 subject=rec.subject or "PMP",
                 tags=rec.tags or [],

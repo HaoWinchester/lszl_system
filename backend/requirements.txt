@@ -28,3 +28,6 @@ cryptography>=42,<46
 
 # 生成本站 Native 支付二维码 PNG（不向第三方二维码服务暴露 code_url）
 qrcode[pil]>=8.0,<9
+
+# 邮件发送（SMTP，邮箱验证码：找回密码 / 绑定邮箱）
+aiosmtplib>=3.0,<4

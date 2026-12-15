@@ -1,6 +1,7 @@
 """ORM 模型汇总。新增模型在此 import，供 Alembic autogenerate 检测。"""
 
 from app.models.browser_session import RevokedBrowserSession
+from app.models.email_verify_code import EmailVerifyCode
 from app.models.wechat_account import WechatAccountTicket
 from app.models.analytics import FeatureUsageEvent
 from app.models.content_prep import (
@@ -66,6 +67,7 @@ from app.models.wechat_mini import WechatMiniAuthTicket, WechatMiniSession
 
 __all__ = [
     "RevokedBrowserSession",
+    "EmailVerifyCode",
     "ReferralBinding",
     "ReferralCode",
     "WechatAccountTicket",

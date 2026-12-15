@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.523",
-  "toVersion": "v9.0-p4.1.524",
+  "fromVersion": "v9.0-p4.1.525",
+  "toVersion": "v9.0-p4.1.526",
   "changes": {
     "added": [],
     "changed": [
       "VERSION",
       "content-prep-studio/dist/content-prep.html",
-      "src/practice/hall-catalog.js"
+      "src/31-forgot-password-view.js"
     ],
     "removed": []
   },

@@ -35,6 +35,7 @@
         "src/practice/knowledge-dashboard.js",
         "src/31-learning-entry-chooser.js",
         "src/30-shared-auth-dialog.js",
+        "src/31-forgot-password-view.js",
         "src/32-wechat-login.js",
         "direct-auth-adapter.js",
         "src/41-account-menu.js",

@@ -599,6 +599,7 @@
           <label class="uc-field uc-field-readonly"><span>用户名</span><div><input id="ucUsername" readonly /><b aria-hidden="true">♙</b></div></label>
           <label class="uc-field"><span>显示名称</span><div><input id="ucDisplayName" maxlength="40" placeholder="例如：Alex / 张老师" /></div></label>
           <label class="uc-field"><span>邮箱</span><div><input id="ucEmail" maxlength="120" placeholder="name@example.com" /></div></label>
+          <div class="uc-field uc-email-code-row" id="ucEmailCodeRow" hidden><span>邮箱验证码</span><div class="uc-email-code-inline"><input id="ucEmailCode" maxlength="8" inputmode="numeric" placeholder="输入验证码后保存" /><button class="uc-button uc-button-secondary" id="ucSendEmailCodeBtn" type="button">发送验证码</button></div><em class="uc-email-code-note">修改邮箱需验证码确认，验证码发至新邮箱，10 分钟内有效。</em></div>
           <label class="uc-field"><span>手机 / 联系方式</span><div><input id="ucPhone" maxlength="40" placeholder="可选" /></div></label>
           <label class="uc-field"><span>主要科目</span><div><input id="ucSubject" maxlength="80" placeholder="PMP / ACP / CSPM" /></div></label>
           <label class="uc-field"><span>标签</span><div><input id="ucTags" maxlength="160" placeholder="多个标签用逗号分隔" /></div></label>
@@ -617,6 +618,8 @@
     $("userCenterCloseBtn").addEventListener("click",closeModal);
     $("userCenterCancelBtn").addEventListener("click",closeModal);
     $("userCenterSaveBtn").addEventListener("click",saveProfile);
+    $("ucEmail").addEventListener("input",syncEmailCodeRow);
+    $("ucSendEmailCodeBtn").addEventListener("click",sendEmailCode);
     $("ucNote").addEventListener("input",()=>{
       const count=$("ucNoteCount");
       if(count)count.textContent=`${$("ucNote").value.length}/500`;
@@ -635,6 +638,58 @@
     el.textContent=text||"";
     el.classList.toggle("ok",!!ok);
   }
+  let emailCodeTimer=null;
+  let originalEmailValue="";
+  function normalizedEmailValue(value){
+    return String(value||"").trim().toLowerCase();
+  }
+  function syncEmailCodeRow(){
+    const row=$("ucEmailCodeRow");
+    if(!row)return;
+    const current=normalizedEmailValue($("ucEmail")?.value);
+    const original=normalizedEmailValue(originalEmailValue);
+    const needs=current&&current!==original;
+    row.hidden=!needs;
+    if(!needs)resetEmailCodeRow(false);
+  }
+  function resetEmailCodeRow(clearEmailField=true){
+    if(emailCodeTimer){clearInterval(emailCodeTimer);emailCodeTimer=null}
+    const code=$("ucEmailCode");
+    if(code&&!clearEmailField)code.value="";
+    else if(code)code.value="";
+    const send=$("ucSendEmailCodeBtn");
+    if(send){send.disabled=false;send.textContent="发送验证码"}
+  }
+  function stopEmailCodeCountdown(){
+    if(emailCodeTimer){clearInterval(emailCodeTimer);emailCodeTimer=null}
+    const send=$("ucSendEmailCodeBtn");
+    if(send){send.disabled=false;send.textContent="重新发送验证码"}
+  }
+  async function sendEmailCode(){
+    if(emailCodeTimer)return;
+    const core=authCore();
+    const email=cleanText($("ucEmail").value,120);
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg("邮箱格式不正确。");return}
+    if(typeof core?.requestEmailBindCode!=="function"){msg("当前环境不支持邮箱验证码，请连接账号服务器。");return}
+    const send=$("ucSendEmailCodeBtn");
+    if(send)send.disabled=true;
+    try{
+      const result=await core.requestEmailBindCode(email);
+      if(!result?.ok){msg(result?.message||"验证码发送失败，请稍后重试。");if(send)send.disabled=false;return}
+      msg("验证码已发送至 "+email+"，请查收邮件。",true);
+      let remaining=60;
+      if(send)send.textContent=`已发送（${remaining}s）`;
+      emailCodeTimer=setInterval(()=>{
+        remaining-=1;
+        if(remaining<=0){stopEmailCodeCountdown();return}
+        if(send)send.textContent=`已发送（${remaining}s）`;
+      },1000);
+      $("ucEmailCode")?.focus?.();
+    }catch(error){
+      msg(String(error?.message||error||"验证码发送失败，请稍后重试。"));
+      if(send)send.disabled=false;
+    }
+  }
   function fillForm(){
     const rec=currentRecord();
     if(!rec)return false;
@@ -642,6 +697,8 @@
     $("ucUsername").value=username;
     $("ucDisplayName").value=user.displayName||username;
     $("ucEmail").value=user.email||"";
+    originalEmailValue=user.email||"";
+    resetEmailCodeRow();
     $("ucPhone").value=user.phone||"";
     $("ucSubject").value=user.subject||"PMP";
     $("ucTags").value=Array.isArray(user.tags)?user.tags.join("，"):String(user.tags||"");
@@ -706,6 +763,17 @@
       msg("邮箱格式不正确。");
       return;
     }
+    // 一邮箱绑一账号：远程模式下改成新邮箱必须先通过邮箱验证码确认。
+    const isRemote=!!authCore()?.providerStatus?.().remote;
+    const emailChangedValue=!!email&&normalizedEmailValue(email)!==normalizedEmailValue(originalEmailValue);
+    let emailCode="";
+    if(isRemote&&emailChangedValue){
+      emailCode=String($("ucEmailCode")?.value||"").trim();
+      if(!emailCode){
+        msg("修改邮箱需先获取邮箱验证码。");
+        return;
+      }
+    }
     if(newPassword||confirmPassword||currentPassword){
       if(newPassword.length<4){
         msg("新密码至少 4 位。");
@@ -743,7 +811,7 @@
     const saveBtn=$("userCenterSaveBtn");if(saveBtn)saveBtn.disabled=true;
     try{
       if(core?.providerStatus?.().remote&&typeof core.updateProfile==="function"){
-        const result=await core.updateProfile({...patch,currentPassword,newPassword});
+        const result=await core.updateProfile({...patch,currentPassword,newPassword,emailCode});
         if(!result?.ok){msg(result?.message||"个人资料保存失败，请稍后重试。");return}
       }else saveUser(username,patch);
     }finally{if(saveBtn)saveBtn.disabled=false}

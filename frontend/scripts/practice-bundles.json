@@ -77,6 +77,7 @@
       "depends": [],
       "scripts": [
         "src/30-shared-auth-dialog.js",
+        "src/31-forgot-password-view.js",
         "src/32-wechat-login.js"
       ],
       "styles": []
