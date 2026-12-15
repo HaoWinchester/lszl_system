@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.526",
-  "toVersion": "v9.0-p4.1.527",
+  "fromVersion": "v9.0-p4.1.527",
+  "toVersion": "v9.0-p4.1.528",
   "changes": {
     "added": [],
     "changed": [
       "VERSION",
       "content-prep-studio/dist/content-prep.html",
-      "src/teacher/teacher-assistant.js"
+      "src/102-help-content.js",
+      "styles/teacher-assistant.css",
+      "teacher-assistant.html"
     ],
     "removed": []
   },
