@@ -5701,7 +5701,7 @@
     }
   ],
   "activitySchemaVersion": 1,
-  "contentHash": "sha256:8eb272843fc36a428097796f337e0975704142d298f879cd77a82c02bf48f86c",
+  "contentHash": "sha256:b8fbed281db54875e945223123767718bd96470f2b62dbb7ca281d7ab8b5cd45",
   "course": {
     "activitySchemaVersion": 1,
     "assessmentLanguage": "zh",
@@ -9410,5 +9410,5 @@
     ],
     "valid": true
   },
-  "version": "v9.0-p4.1.526"
+  "version": "v9.0-p4.1.527"
 }

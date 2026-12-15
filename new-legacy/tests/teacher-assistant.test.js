@@ -102,3 +102,24 @@ test('file progress updates the original row and coalesces chunks without false 
   event('done',{status:'cancelled'});
   assert.equal(rows[1].status,'cancelled');
 });
+
+// 试卷对话编辑工具的 label 兜底映射（后端 label 缺失时前端仍有可读文案）。
+test('paper editing tools have readable fallback labels', () => {
+  const {api} = runtime(async() => response({session}));
+  let rows = [];
+  const event = (type, data) => { rows = api.updateActivity(rows, { type, data }); };
+  const expected = {
+    list_papers: '查询试卷',
+    get_paper: '读取试卷',
+    update_paper_content: '更新试卷题目',
+    update_question_content: '修改题目内容',
+    set_paper_published: '上架/下架试卷',
+  };
+  for (const [name, label] of Object.entries(expected)) {
+    rows = [];
+    event('tool_start', { origin: 'mcp', name });
+    assert.equal(rows[0].label, label, `tool ${name} must map to label ${label}`);
+    event('tool_end', { origin: 'mcp', name, ok: true });
+    assert.equal(rows[0].status, 'succeeded');
+  }
+});
