@@ -15,6 +15,9 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+SYSTEM_NAME = "知识图谱与主动回忆"
+SYSTEM_SITE = "https://lszl.aihuanpu.com"
+
 
 def _tls_context() -> ssl.SSLContext:
     # macOS venv 的 Python 常缺系统 CA；certifi（httpx 已带）统一提供根证书。
@@ -26,9 +29,9 @@ async def send_email(to: str, subject: str, html: str) -> None:
         logger.info("邮件发送已禁用（SMTP_ENABLED=false），跳过：%s %s", to, subject)
         return
     message = EmailMessage()
-    message["From"] = settings.SMTP_FROM or settings.SMTP_USER
+    message["From"] = f"{SYSTEM_NAME} <{settings.SMTP_FROM or settings.SMTP_USER}>"
     message["To"] = to
-    message["Subject"] = subject
+    message["Subject"] = f"【{SYSTEM_NAME}】{subject}"
     message.set_content(html, subtype="html")
     try:
         await aiosmtplib.send(
@@ -51,9 +54,13 @@ def _page(title: str, body_lines: list[str]) -> str:
     return (
         "<div style='max-width:520px;margin:0 auto;padding:24px;"
         "font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#333'>"
+        f"<p style='margin:0;font-size:17px;color:#2563eb;font-weight:800;letter-spacing:1px'>{SYSTEM_NAME}</p>"
+        "<div style='height:2px;background:linear-gradient(90deg,#2563eb,#bfdbfe);margin:10px 0 18px;border-radius:2px'></div>"
         f"<h2 style='font-size:20px;margin:0 0 16px'>{title}</h2>{rows}"
         "<p style='margin-top:24px;font-size:13px;color:#999'>"
-        "若非本人操作，请忽略本邮件，密码不会发生变化。</p></div>"
+        "若非本人操作，请忽略本邮件，密码不会发生变化。</p>"
+        f"<p style='margin-top:6px;font-size:13px;color:#999'>本邮件由 {SYSTEM_NAME} 系统发送"
+        f"（<a href='{SYSTEM_SITE}' style='color:#2563eb'>{SYSTEM_SITE}</a>）。</p></div>"
     )
 
 
