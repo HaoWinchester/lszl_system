@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "fromVersion": "v9.0-p4.1.525",
-  "toVersion": "v9.0-p4.1.526",
+  "fromVersion": "v9.0-p4.1.526",
+  "toVersion": "v9.0-p4.1.527",
   "changes": {
     "added": [],
     "changed": [
       "VERSION",
       "content-prep-studio/dist/content-prep.html",
-      "src/31-forgot-password-view.js"
+      "src/teacher/teacher-assistant.js"
     ],
     "removed": []
   },
