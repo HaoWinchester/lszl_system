@@ -3951,6 +3951,15 @@ g.is-batch-selected .edge-visible{
   outline:2px solid #fed7aa!important;
   outline-offset:2px;
 }
+
+/* 窄屏/触屏默认收起为窄条（点把手展开），避免悬浮栏遮挡页面内容。 */
+.kg-global-shortcuts .kg-global-shortcuts-head{cursor:pointer}
+.kg-global-shortcuts .kg-global-shortcuts-head:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+.kg-global-shortcuts.is-collapsed{width:auto;min-width:0}
+.kg-global-shortcuts.is-collapsed .kg-global-shortcuts-body{display:none}
+.kg-global-shortcuts.is-collapsed .kg-global-shortcuts-title{gap:6px}
+.kg-global-shortcuts.is-collapsed .kg-global-shortcuts-title strong,
+.kg-global-shortcuts.is-collapsed .kg-global-shortcuts-title small{display:none}
 /* style: styles/subscription.css */
 /* 学员订阅权益：订阅状态与锁定提示的通用样式 */
 .subscription-badge,

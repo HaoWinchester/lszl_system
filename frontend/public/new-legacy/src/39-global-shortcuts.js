@@ -8,6 +8,7 @@
   const Store = window.KGAppStorage || {};
   const STORAGE_POS = "kg_global_shortcuts_position_v1";
   const STORAGE_LAYOUT = "kg_global_shortcuts_layout_v1";
+  const STORAGE_COLLAPSED = "kg_global_shortcuts_collapsed_v1";
 
   const ICONS = {
     home: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10.8 12 3l9 7.8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>',
@@ -195,6 +196,24 @@
   function readLayout(){
     return normalizeLayout(readJSON(STORAGE_LAYOUT, "vertical"));
   }
+  // 窄屏/触屏默认收起为窄条，避免悬浮栏遮挡内容；用户手动展开/收起后持久化。
+  function prefersCollapsedDefault(){
+    try { return !!window.matchMedia("(max-width:720px),(pointer:coarse)").matches; } catch(_) { return false; }
+  }
+  function readCollapsed(){
+    return readJSON(STORAGE_COLLAPSED, prefersCollapsedDefault() ? "yes" : "no") === "yes";
+  }
+  function applyCollapsed(el, collapsed){
+    if(!el) return;
+    el.classList.toggle("is-collapsed", collapsed);
+    el.dataset.collapsed = collapsed ? "yes" : "no";
+    const handle = el.querySelector("#kgGlobalShortcutsHandle");
+    if(handle){
+      handle.setAttribute("aria-expanded", String(!collapsed));
+      handle.setAttribute("aria-label", collapsed ? "展开全局快捷入口" : "收起全局快捷入口");
+    }
+    refreshTooltipSides(el);
+  }
   function applyLayout(el, layout){
     const next = normalizeLayout(layout);
     el.dataset.layout = next;
@@ -278,11 +297,30 @@
 
     document.body.appendChild(el);
     applyLayout(el, layout);
+    applyCollapsed(el, readCollapsed());
     applySavedPosition(el);
 
     const handle = document.getElementById("kgGlobalShortcutsHandle");
     const toggle = document.getElementById("kgGlobalShortcutsToggle");
     installDrag(el, handle);
+    // 点击把手区域切换收起/展开（拖拽位移后由 moved 标记拦截误触）；键盘 Enter/Space 同效。
+    if(handle){
+      const isInteractiveTarget = target => !!(target && target.closest && target.closest('button,a,input,select,textarea,label,[role="button"],[data-global-shortcut]'));
+      handle.tabIndex = 0;
+      handle.addEventListener("click", event => {
+        if(isInteractiveTarget(event.target)) return;
+        const next = el.dataset.collapsed !== "yes";
+        writeJSON(STORAGE_COLLAPSED, next ? "yes" : "no");
+        applyCollapsed(el, next);
+        requestAnimationFrame(() => { applySavedPosition(el); savePosition(el); });
+      });
+      handle.addEventListener("keydown", event => {
+        if(event.key !== "Enter" && event.key !== " ") return;
+        if(isInteractiveTarget(event.target)) return;
+        event.preventDefault();
+        handle.click();
+      });
+    }
     if(toggle){
       toggle.addEventListener("pointerdown", event => event.stopPropagation());
       toggle.addEventListener("mousedown", event => event.stopPropagation());
