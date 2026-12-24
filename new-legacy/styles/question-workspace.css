@@ -449,8 +449,7 @@ html,body{
   font-size:10px;
 }
 .qw-workspace-chip{
-  display:inline-flex;
-  align-items:center;
+  display:inline-block;
   min-height:34px;
   max-width:250px;
   padding:0 9px;
@@ -461,6 +460,7 @@ html,body{
   color:#5b4dd1;
   font-size:11px;
   font-weight:850;
+  line-height:32px;
   text-overflow:ellipsis;
   white-space:nowrap;
   box-shadow:0 7px 20px rgba(15,23,42,.07);
@@ -2948,7 +2948,7 @@ body.qw-selection-toolbar-motion [data-node-id].show-connectors .qw-card-connect
   max-width:12em!important;
   overflow:hidden!important;
   white-space:nowrap!important;
-  text-overflow:clip!important;
+  text-overflow:ellipsis!important;
 }
 .question-workspace-page .qw-workspace-filebar .qw-workspace-chip[contenteditable="true"]{
   min-width:140px!important;
