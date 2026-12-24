@@ -455,6 +455,11 @@
     document.body.dataset.practiceView=name;
     if(name==='game')renderSelectionNotice();
     if(name==='game')global.setTimeout(()=>global.KGQuestionLanguageUI?.showSwitchHint?.($('practiceLanguageCycle')),150);
+    // 弹幕只在普通练习的解析面板出现；每轮进入时提示一次（setView('game') 每轮仅触发），
+    // 避免用户（尤其手机端）不知道该功能。
+    if(name==='game'&&state.mode==='practice'){
+      global.setTimeout(()=>{if(document.body.dataset.practiceView==='game')showToast('本套题支持弹幕讨论：答完题目后，弹幕会滚动出现在解析上方，点弹幕可参与')},900);
+    }
     if(name!=='game'){setDangerVignette(false);if(dom.questionNav)dom.questionNav.hidden=true}
   }
   function renderHeartIcon(){
@@ -854,7 +859,7 @@
     }
     // 解析面板不再内嵌评论区；只挂弹幕层（讨论入口统一收敛到左侧导航「评论」按钮）。
     if(!neutral){
-      global.KGQuestionComments?.mountDanmaku?.({questionId:text(question.id)});
+      global.KGQuestionComments?.mountDanmaku?.({questionId:text(question.id),question});
     }
     panel.hidden=false;
     panel.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1764,7 +1769,10 @@
     $('practiceHallCategories')?.addEventListener('click',event=>{const button=event.target.closest('[data-hall-cat]');if(button)global.KGPracticeHallCatalog?.setCategory(button.dataset.hallCat)});
     $('practiceHallPaperList')?.addEventListener('click',event=>{
       const start=event.target.closest('[data-hall-start]');
-      if(start){const paperId=start.dataset.hallStart||'';if(state.selectedPaperId!==paperId)selectPaper(paperId);startPractice('practice');return}
+      if(start){const paperId=start.dataset.hallStart||'';if(state.selectedPaperId!==paperId)selectPaper(paperId);
+        // 卡牌按钮与底部操作栏语义一致：跟随当前激活模式启动（复仇有专属入口，回落普通练习）。
+        const lobbyMode=global.KGPracticeLobbyActions?.getActiveMode?.();
+        startPractice(lobbyMode==='scholar'||lobbyMode==='challenge'?lobbyMode:'practice');return}
       const row=event.target.closest('[data-hall-select]');
       if(row)selectPaper(row.dataset.hallSelect||'');
     });
@@ -1841,7 +1849,7 @@
       // Session refresh can dispose the overlay while the answered explanation stays open.
       // Explicitly enabling must restore that question, without exposing unanswered previews.
       if(next&&state.active&&!state.reviewing&&answered&&shouldShowExplanation()&&$('practiceExplanationPanel')?.hidden===false){
-        global.KGQuestionComments?.mountDanmaku({questionId:question.id});
+        global.KGQuestionComments?.mountDanmaku({questionId:question.id,question});
       }
       renderPracticeTools(question);
     });

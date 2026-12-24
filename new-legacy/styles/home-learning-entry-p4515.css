@@ -57,3 +57,9 @@
 .learning-entry-arrows i:nth-child(3){--arrow-x:22.5%;--arrow-y:77.5%}
 .learning-entry-arrows i:nth-child(4){--arrow-x:22.5%;--arrow-y:22.5%}
 @media(max-width:560px),(max-height:660px){.learning-entry-stage{font-size:9px;padding:1px 5px 1px 3px}.learning-entry-stage b{width:12px;height:12px;font-size:8.5px}.learning-entry-arrows i{width:15px;height:15px;font-size:10px}}
+
+/* ≤420px：环两侧节点内移，避免卡片圆缘溢出弹窗/视口（PDCA V9.1 排列） */
+@media (max-width:420px){
+  .learning-entry-card.entry-quizmode{--ring-x:91.5%}
+  .learning-entry-card.entry-synthesis{--ring-x:8.5%}
+}

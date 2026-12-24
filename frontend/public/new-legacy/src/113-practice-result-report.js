@@ -183,6 +183,7 @@
     const nextLabel=nextCount?(newCount===nextCount?`继续练 ${nextCount} 道未做题`:newCount?`继续短练 ${nextCount} 题`:`复习 ${nextCount} 题`):'';
     const nextDetail=nextCount?`未做 ${newCount} 题 · 复习 ${nextCount-newCount} 题。优先未做题，案例题保持完整；以开始时的最新进度为准。`:'';
     const domainDataComplete = report.domainDataComplete !== false
+    const domainTaggedTotal = Object.keys(DOMAIN_LABELS).reduce((sum, domain) => sum + number(report?.domains?.[domain]?.total), 0)
     const wrongButtons = wrongIds.map((id) => {
       const label = questionNumbers[id] ? `第 ${questionNumbers[id]} 题` : text(id)
       return `<button type="button" data-review-question="${escapeHTML(id)}" aria-label="回看${escapeHTML(label)}">${escapeHTML(label)}</button>`
@@ -199,7 +200,8 @@
         ? `<section class="practice-report-breakdown"><header><span>EXAM BREAKDOWN</span><h2>考试领域分析</h2><p>扇区大小代表领域占比，颜色代表本领域的模拟表现等级。</p>${legendMarkup()}</header>${pieMarkup(report)}</section>
       <section class="practice-report-domains"><h2>各领域成绩</h2><div class="practice-report-table-scroll"><table class="practice-report-domain-table"><thead><tr><th>领域</th><th>占比</th><th>答对 / 总数</th><th>得分率</th><th>表现</th></tr></thead><tbody>${domainRows(report, true)}</tbody></table></div></section>`
         : isSimulation ? `<section class="practice-report-domain-unavailable" role="status"><h2>领域分析暂不可用</h2><p>本试卷包含未标注 PMP 领域的历史题目；总体成绩仍按${unscored.length?'本次计分题':'全部题目'}计算，为避免误导，本次不展示领域饼图与领域等级。</p></section>`
-        : `<section class="practice-report-breakdown"><header><h2>本次题目领域分布</h2><p>按实际题数统计，颜色仅用于区分领域。</p></header>${coverageMarkup(report)}</section><section class="practice-report-domains"><h2>本次领域覆盖</h2><div class="practice-report-table-scroll"><table class="practice-report-domain-table"><thead><tr><th>领域</th><th>覆盖</th><th>答对 / 总数</th><th>本次正确率</th><th>状态</th></tr></thead><tbody>${domainRows(report, false)}</tbody></table></div>${domainDataComplete ? '' : '<p>部分历史题目缺少领域标注，已计入上方“未标注”题量。</p>'}</section>`}
+        : domainTaggedTotal ? `<section class="practice-report-breakdown"><header><h2>本次题目领域分布</h2><p>按实际题数统计，颜色仅用于区分领域。</p></header>${coverageMarkup(report)}</section><section class="practice-report-domains"><h2>本次领域覆盖</h2><div class="practice-report-table-scroll"><table class="practice-report-domain-table"><thead><tr><th>领域</th><th>覆盖</th><th>答对 / 总数</th><th>本次正确率</th><th>状态</th></tr></thead><tbody>${domainRows(report, false)}</tbody></table></div>${domainDataComplete ? '' : '<p>部分历史题目缺少领域标注，已计入上方“未标注”题量。</p>'}</section>`
+        : `<section class="practice-report-domain-unavailable" role="status"><h2>暂无考试领域数据</h2><p>本套题目尚未划分考试领域，本次不展示领域分布与覆盖统计；正确率与错题复盘不受影响。</p></section>`}
       <nav aria-label="报告操作" class="practice-report-actions">${options.onReviewAll || Array.isArray(options.questions) ? '<button type="button" class="practice-secondary-btn" data-report-review-all="true">回看全部题目与解析</button>' : ''}<button type="button" class="practice-primary-btn" data-report-again="true">再练一次</button><button type="button" class="practice-secondary-btn" data-report-lobby="true">返回大厅</button></nav>
       <section class="practice-report-wrong"><div><h2>本次错题</h2><p>${wrongIds.length ? `共 ${wrongIds.length} 道，${Array.isArray(options.questions) ? '下方已统一展开错题与解析，也可筛选全部或答对的题目。' : '点击题号只读回看答案与解析。'}` : '本次作答没有错题。'}</p></div><div class="practice-report-wrong-list">${wrongButtons}</div></section>
       ${Array.isArray(options.questions) ? '<section class="practice-report-review" data-question-review></section>' : ''}

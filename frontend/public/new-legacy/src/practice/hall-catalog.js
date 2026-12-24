@@ -125,6 +125,19 @@
     return member?'<span class="practice-hall-badge is-vip">会员</span>':'<span class="practice-hall-badge is-free">免费</span>';
   }
 
+  // 卡牌进入按钮跟随大厅当前模式：普通练习=进入答题，挑战=进入挑战，学霸=进入学霸。
+  // 复仇模式有专属入口，卡牌按钮回落为普通练习文案。
+  const ENTER_LABELS={practice:'进入答题',challenge:'进入挑战',scholar:'进入学霸',revenge:'进入答题'};
+  function lobbyMode(){
+    try{return global.document?.querySelector?.('[data-practice-tab].is-active')?.dataset.practiceTab||'practice'}
+    catch(_){return 'practice'}
+  }
+  function enterLabel(allowed){return allowed?(ENTER_LABELS[lobbyMode()]||'进入答题'):'开通会员'}
+  function refreshEnterButtons(){
+    const list=global.document?.querySelectorAll?.('.practice-hall-enter[data-hall-start]');
+    list?.forEach(button=>{if(!button.closest('.is-locked'))button.textContent=enterLabel(true)});
+  }
+
   function rowMarkup(row,seq){
     const id=text(row?.paperId||row?.id),count=Number(row?.questionCount||row?.totalCount||0);
     const minutes=Math.max(5,Math.round(count*1.3));
@@ -137,7 +150,7 @@
       +'<div class="practice-hall-cell"><span>约 '+minutes+' 分钟</span></div>'
       +'<div class="practice-hall-cell"><span>正确率 '+esc(accuracyLabel(row))+'</span></div>'
       +'<div class="practice-hall-cell"><span>待完成 '+esc(pendingLabel(row,lastPayload?.authenticated))+'</span></div>'
-      +'<button type="button" class="practice-hall-enter" data-hall-start="'+esc(id)+'">'+(allowed?'进入答题':'开通会员')+'</button>'
+      +'<button type="button" class="practice-hall-enter" data-hall-start="'+esc(id)+'">'+esc(enterLabel(allowed))+'</button>'
       +'</div>';
   }
 
@@ -213,6 +226,6 @@
     if(lastPayload)render(lastPayload);
   }
 
-  global.KGPracticeHallCatalog=Object.freeze({render,setCategory,categories:CATEGORIES});
+  global.KGPracticeHallCatalog=Object.freeze({render,setCategory,refreshEnterButtons,categories:CATEGORIES});
   if(typeof module!=='undefined'&&module.exports)module.exports={CATEGORIES,assignCategories};
 })(typeof window!=='undefined'?window:globalThis);

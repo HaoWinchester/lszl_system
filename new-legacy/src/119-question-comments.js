@@ -99,7 +99,7 @@
     if (!global.KGDevicePreferences) throw Error('当前设备无法保存弹幕设置')
     global.KGDevicePreferences.setJSON(danmakuSettingsKey(), next)
     for (const instance of instances) {
-      instance.state.danmaku = pickDanmaku(instance.state.comments)
+      instance.state.danmaku = pickDanmaku(instance.state.comments, instance.state.question)
       renderOverlay(instance)
     }
     return next
@@ -173,19 +173,50 @@
     })
   }
 
-  /* 弹幕取材：他人短留言优先，最多 8 条；本机点过「不喜欢」的不再出现。 */
-  function pickDanmaku(comments) {
+  /* 弹幕取材：他人短留言优先，最多 8 条；本机点过「不喜欢」的不再出现。
+   * 真实留言不足时按题目特征补预设弹幕（仅展示层，不进留言列表，点击引导去留言）。 */
+  function presetCorrectText(question) {
+    if (!question || question.type === 'matching') return ''
+    const ids = Array.isArray(question.correctOptionIds) && question.correctOptionIds.length
+      ? question.correctOptionIds.map(text)
+      : (question.correctAnswer ? [text(question.correctAnswer)] : [])
+    return ids.filter(Boolean).join('、')
+  }
+  function presetDanmakuFor(question) {
+    if (!question) return []
+    const id = text(question.id)
+    if (!id) return []
+    const seed = [...id].reduce((acc, char) => (acc * 31 + char.codePointAt(0)) >>> 0, 7)
+    const pools = []
+    const correct = presetCorrectText(question)
+    if (question.type === 'matching') pools.push(['配对题先把确定的一对锁住', '先读材料再配对，快很多', '关键词抓准，这题就不难'])
+    else if (question.type === 'multiple_choice') pools.push(['多选题，逐个排查别漏选', '这题我漏选了一个选项，可惜', '多选题宁可少选也别错选'])
+    else if (correct) pools.push(['这题选 ' + correct + '，记住它', '正确答案 ' + correct + '，别掉坑', '答案是 ' + correct + '，解析讲得清楚'])
+    pools.push(['这题考点很经典，认真看解析', '看清题干再选，选项里都是坑', '这题我做错过，解析值得一看', '记住这题的套路，下次秒选'])
+    const flat = pools.flat()
+    const picked = [], used = new Set()
+    for (let step = 0; picked.length < 5 && used.size < flat.length; step++) {
+      const index = (seed + step * 11) % flat.length
+      if (used.has(index)) continue
+      used.add(index)
+      picked.push({ id: 'preset:' + id + ':' + index, content: flat[index], preset: true, likeCount: 0, createdAt: '' })
+    }
+    return picked
+  }
+  function pickDanmaku(comments, question) {
     const hidden = hiddenDanmaku()
     const eligible = comments.filter(comment => comment.danmakuEligible && !hidden.has(comment.id))
     const others = eligible.filter(comment => !comment.isMine)
     const own = eligible.filter(comment => comment.isMine)
-    return others.concat(own).slice(0, getDanmakuSettings().count)
+    const real = others.concat(own)
+    // 只有真实留言为空时才补预设弹幕：有真实讨论时不稀释，无留言时仍让功能可见。
+    return (real.length ? real : presetDanmakuFor(question)).slice(0, getDanmakuSettings().count)
   }
 
   function danmakuMarkup(items) {
     if (!items.length) return ''
     const settings = getDanmakuSettings()
-    return `<div class="q-danmaku" aria-label="本题弹幕" style="--q-danmaku-duration:${settings.duration}s;--q-danmaku-opacity:${settings.opacity/100}"><div class="q-danmaku-track">${items.map((comment, index) => `<button type="button" class="q-danmaku-item" data-danmaku-comment-id="${escapeHTML(comment.id)}" style="--q-danmaku-lane:${index % 2};--q-danmaku-delay:-${(index * (settings.duration / items.length)).toFixed(2)}s">${danmakuChipContent(comment)}</button>`).join('')}</div></div>`
+    return `<div class="q-danmaku" aria-label="本题弹幕" style="--q-danmaku-duration:${settings.duration}s;--q-danmaku-opacity:${settings.opacity/100}"><div class="q-danmaku-track">${items.map((comment, index) => `<button type="button" class="q-danmaku-item" data-danmaku-comment-id="${escapeHTML(comment.id)}"${comment.preset ? ' data-danmaku-preset="1"' : ''} style="--q-danmaku-lane:${index % 2};--q-danmaku-delay:-${(index * (settings.duration / items.length)).toFixed(2)}s">${danmakuChipContent(comment)}</button>`).join('')}</div></div>`
   }
 
   function danmakuIcon(name, fallback = '') {
@@ -328,6 +359,12 @@
     overlay.addEventListener('error',emojiImageFallback,true)
     overlay.addEventListener('click', event => {
       const item = event.target.closest('[data-danmaku-comment-id]')
+      if (item && item.dataset.danmakuPreset) {
+        // 预设弹幕没有真实留言可互动：点开讨论抽屉，引导发一条自己的弹幕。
+        closeDanmakuPop(instance)
+        openPanel({ questionId: instance.questionId })
+        return
+      }
       if (item) { showDanmakuPop(instance, item); return }
       if (!event.target.closest('[data-danmaku-pop]')) closeDanmakuPop(instance)
     })
@@ -616,7 +653,7 @@
       instance.state.commentsCursor = payload.nextCursor
       if(!instance.state.favoritesMode)instance.state.nextCursor = payload.nextCursor
       instance.state.comments = payload.comments || []
-      instance.state.danmaku = pickDanmaku(instance.state.comments)
+      instance.state.danmaku = pickDanmaku(instance.state.comments, instance.state.question)
       instance.state.count = instance.state.comments.length
       instance.state.loaded = true
     } catch (error) {
@@ -718,7 +755,7 @@
       instance.state.replyId = null
       instance.state.comments.unshift(payload.comment)
       if (payload.comment.danmakuEligible) {
-        instance.state.danmaku = pickDanmaku(instance.state.comments)
+        instance.state.danmaku = pickDanmaku(instance.state.comments, instance.state.question)
       }
       renderInto(instance)
       renderOverlay(instance)
@@ -753,7 +790,7 @@
     try {
       await request(`${instance.questionId}/comments/${commentId}`, { method: 'DELETE' })
       instance.state.comments = instance.state.comments.filter(comment => comment.id !== commentId)
-      instance.state.danmaku = pickDanmaku(instance.state.comments)
+      instance.state.danmaku = pickDanmaku(instance.state.comments, instance.state.question)
       renderInto(instance)
       notifyCommentCountChanged(instance.questionId)
     } catch (error) {
@@ -815,6 +852,7 @@
         root: null,
         state: {
           comments: [],
+          question: null,
           favorites: [],
           favoritesMode: false,
           draft: '',
@@ -891,8 +929,9 @@
   }
 
   /* 练习页：解析可见时只挂弹幕层，不渲染讨论折叠条（讨论入口收敛在侧栏「评论」）。
-   * 与 openPanel 共用每题同一实例；解除做题期的弹幕抑制，由 reload/renderOverlay 驱动视口弹幕。 */
-  function mountDanmaku({ questionId }) {
+   * 与 openPanel 共用每题同一实例；解除做题期的弹幕抑制，由 reload/renderOverlay 驱动视口弹幕。
+   * question 可选：传入当前题用于生成预设弹幕，真实留言不足时补位展示。 */
+  function mountDanmaku({ questionId, question }) {
     const id = text(questionId)
     if (!id) return null
     let instance = [...instances].find(row => row.questionId === id && row.source === 'danmaku')
@@ -904,6 +943,8 @@
       instance = ensureInstance(host, '__kgQuestionComments', id, 'danmaku')
       attach(instance, host)
     }
+    instance.state.question = question || instance.state.question || null
+    if (instance.state.loaded) { instance.state.danmaku = pickDanmaku(instance.state.comments, instance.state.question) }
     const keepOverlay=active===instance&&!instance.state.overlaySuppressed&&instance.overlay?.isConnected
     instance.state.overlaySuppressed = false
     if(!keepOverlay)activate(instance)
@@ -994,7 +1035,7 @@
       const key=favorites?'favorites':'comments'
       const ids=new Set(instance.state[key].map(c=>c.id))
       instance.state[key].push(...(payload.comments||[]).filter(c=>!ids.has(c.id)))
-      if(!favorites)instance.state.danmaku=pickDanmaku(instance.state.comments)
+      if(!favorites)instance.state.danmaku=pickDanmaku(instance.state.comments,instance.state.question)
       instance.state[favorites?'favoritesCursor':'commentsCursor']=payload.nextCursor
       if(instance.state.favoritesMode===favorites)instance.state.nextCursor=payload.nextCursor
       renderInto(instance)

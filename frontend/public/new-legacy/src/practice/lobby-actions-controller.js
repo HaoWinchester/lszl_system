@@ -82,6 +82,7 @@
     document.querySelectorAll('[data-mode-actions]').forEach(wrapper=>{wrapper.hidden=wrapper.dataset.modeActions!==mode});
     if(revengeStrip)revengeStrip.hidden=mode!=='revenge';
     if(lobby)lobby.classList.toggle('is-revenge-active',mode==='revenge');
+    global.KGPracticeHallCatalog?.refreshEnterButtons?.();
     refreshSummary();
   }
 
@@ -115,6 +116,8 @@
   });
   dropdowns.count=makeDropdown('count','practiceCount',shells.count);
   setMode('practice');
+  // 供卡牌“进入答题”等只读消费方感知当前激活模式（hall-start 点击时跟随该模式启动）。
+  global.KGPracticeLobbyActions=Object.freeze({getActiveMode:()=>activeMode});
 
   // 题量下拉的“全部（N 题）”文案等由主逻辑异步更新，兜底轮询保持同步（仅大厅视图时开销极小）。
   global.setInterval?.(()=>{if(document.body.dataset.practiceView==='lobby'){dropdowns.count?.refresh();refreshSummary()}},800);

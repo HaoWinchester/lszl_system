@@ -3520,6 +3520,26 @@
       "ordinal": 1
     },
     {
+      "path": "backend/app/services/runtime_retirement_service.py",
+      "token": "kg_global_shortcuts_collapsed_v1",
+      "ordinal": 1
+    },
+    {
+      "path": "frontend/scripts/new-legacy-contract.json",
+      "token": "kg_global_shortcuts_collapsed_v1",
+      "ordinal": 1
+    },
+    {
+      "path": "frontend/scripts/ui-polish-contract.test.mjs",
+      "token": "kg_global_shortcuts_collapsed_v1",
+      "ordinal": 1
+    },
+    {
+      "path": "new-legacy/src/39-global-shortcuts.js",
+      "token": "kg_global_shortcuts_collapsed_v1",
+      "ordinal": 1
+    },
+    {
       "path": "new-legacy/src/39-global-shortcuts.js",
       "token": "kg_local_",
       "ordinal": 1

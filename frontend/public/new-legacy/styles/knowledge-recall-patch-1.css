@@ -74,7 +74,6 @@
 }
 @media(max-width:620px){
   .knowledge-recall-page .kr-topbar.lp-topbar{grid-template-columns:minmax(120px,1fr) auto;gap:8px;padding:0 8px}
-  .knowledge-recall-page .kr-topbar .lp-top-actions{grid-column:2}
   .knowledge-recall-page .kr-topbar .kr-language-control{display:none}
   .knowledge-recall-page .kr-topbar .account-menu-trigger{max-width:150px}
   .knowledge-recall-page .lp-scene-menu{display:none}

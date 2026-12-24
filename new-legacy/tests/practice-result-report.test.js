@@ -20,7 +20,16 @@ test('unlabelled questions are included and absent domains have no slice',()=>{
   assert.match(html,/data-ratio="0.3333333333333333"/);
 });
 test('zero questions render an empty state without fabricated slices',()=>{
-  const html=render(0,{});assert.match(html,/暂无题目领域分布/);assert.doesNotMatch(html,/practice-report-pie/);
+  const html=render(0,{});assert.match(html,/暂无考试领域数据/);assert.doesNotMatch(html,/practice-report-pie/);
+});
+test('reports with no domain tags at all hide pie and coverage table',()=>{
+  const html=render(20,{people:{total:0},process:{total:0},'business-environment':{total:0}});
+  assert.match(html,/暂无考试领域数据/);
+  assert.doesNotMatch(html,/practice-report-pie|practice-report-domain-table|本次领域覆盖/);
+});
+test('partially tagged reports keep the coverage pie and table',()=>{
+  const html=render(20,{people:{total:20}});
+  assert.match(html,/本次题目领域分布/);assert.match(html,/本次领域覆盖/);assert.match(html,/practice-report-pie/);
 });
 
 test('PMP simulation lists frozen unscored question numbers and distinguishes full accuracy',()=>{

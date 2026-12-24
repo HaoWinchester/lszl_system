@@ -7,12 +7,17 @@ const frontend = resolve(import.meta.dirname, '..')
 const repo = resolve(frontend, '..')
 const source = (path) => readFileSync(resolve(repo, path), 'utf8')
 
-test('global shortcuts remain expanded and high-contrast outside the graph', () => {
+test('global shortcuts: expanded on desktop, collapsed by default on touch/narrow, user-toggleable', () => {
   const shortcuts = source('new-legacy/src/39-global-shortcuts.js')
   const styles = source('new-legacy/styles/global-shortcuts.css')
 
+  // 2026-12 产品决策演进：窄屏/触屏默认收起为窄条防遮挡内容，点把手展开，
+  // 偏好持久化（kg_global_shortcuts_collapsed_v1）；桌面宽屏仍默认展开、深色高对比不变。
+  assert.match(shortcuts, /STORAGE_COLLAPSED = "kg_global_shortcuts_collapsed_v1"/)
+  assert.match(shortcuts, /function prefersCollapsedDefault\(\)/)
+  assert.match(shortcuts, /function applyCollapsed\(/)
   assert.doesNotMatch(shortcuts, /shouldStartCollapsed/)
-  assert.doesNotMatch(shortcuts, /is-collapsed/)
+  assert.match(styles, /\.kg-global-shortcuts\.is-collapsed \.kg-global-shortcuts-body\{display:none\}/)
   assert.match(styles, /background:#1f2937!important/)
   assert.match(styles, /background:#f97316!important/)
 })
