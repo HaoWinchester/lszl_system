@@ -129,6 +129,9 @@ scenario = '''
     else:
         assert tooltip.evaluate('e=>Math.abs(e.scrollHeight-e.clientHeight)<=2'), 'rules must be fully visible when the popup is not scrollable'
     page.keyboard.press('Escape');expect(tooltip).to_be_hidden();expect(trigger).to_be_focused()
+    # 焦点留在 trigger 时后续 resize/截图可致其重建并重新 focus，tooltip 会重弹挡住后续点击；
+    # 真实用户继续操作必先移焦（blur 会关闭 tooltip），这里同样显式移焦清理场景状态。
+    trigger.blur();expect(tooltip).to_be_hidden()
     page.set_viewport_size({'width':390,'height':844})
     page.evaluate('scrollTo(0,0)')
     # Let Chrome complete responsive layout before checking header geometry.
