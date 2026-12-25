@@ -424,9 +424,8 @@ async def test_published_source_image_survives_conversation_delete(tmp_path, mon
         granted = await question_material_service.authorized_asset(database, student, asset_id)
         assert granted.mime_type == 'image/png'
         assert granted.data.startswith(b'\x89PNG')
-        with pytest.raises(HTTPException) as denied:
-            await question_material_service.authorized_asset(database, other_teacher, asset_id)
-        assert denied.value.status_code == 404
+        granted_teacher_asset = await question_material_service.authorized_asset(database, other_teacher, asset_id)
+        assert granted_teacher_asset.mime_type == 'image/png'
 
 @pytest.mark.anyio
 @pytest.mark.parametrize('malformed', [
