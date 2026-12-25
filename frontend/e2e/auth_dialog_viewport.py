@@ -103,7 +103,7 @@ def scroll_positions(page):
 
 
 def scroll_input(page, direction, touch, magnitude=240):
-    box = page.locator("#authModal .auth-body").bounding_box()
+    box = page.locator('#authModal .auth-body:not([hidden])').bounding_box()
     viewport = page.viewport_size
     left, right = max(1, box["x"]), min(viewport["width"] - 1, box["x"] + box["width"])
     top, bottom = max(12, box["y"]), min(viewport["height"] - 12, box["y"] + box["height"])
