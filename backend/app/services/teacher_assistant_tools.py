@@ -154,7 +154,7 @@ def _service_rejection(exc):
 async def _paper_or_denied(db,user,paper_id):
     from app.models.question import ExamPaper
     paper=await db.get(ExamPaper,str(paper_id or ''))
-    if paper is None or paper.deleted_at is not None or paper.owner_id!=user.username:
+    if paper is None or paper.deleted_at is not None:
         return None,_paper_error('NOT_FOUND','试卷不存在或无权访问')
     return paper,None
 
@@ -168,11 +168,11 @@ async def _has_active_release(db,paper_id):
 
 
 async def _owned_question_paper_ids(db,user,question_id):
-    """题目挂的老师自有、未删除卷集合（草稿层）。"""
+    """题目挂的全部未删除卷集合（草稿层；试卷不限 owner，冻结检查覆盖所有卷）。"""
     from app.models.question import ExamPaper,PaperQuestion
     rows=(await db.execute(
         select(PaperQuestion.paper_id).join(ExamPaper,ExamPaper.id==PaperQuestion.paper_id)
-        .where(PaperQuestion.question_id==str(question_id or ''),ExamPaper.owner_id==user.username,
+        .where(PaperQuestion.question_id==str(question_id or ''),
                ExamPaper.deleted_at.is_(None)))).scalars().all()
     return list(rows)
 
@@ -181,7 +181,7 @@ async def tool_list_papers(db,user,session,job,args):
     from app.models.question import ExamPaper,PaperQuestion
     from app.services import paper_release_service
     papers=(await db.execute(select(ExamPaper).where(
-        ExamPaper.owner_id==user.username,ExamPaper.deleted_at.is_(None)
+        ExamPaper.deleted_at.is_(None)
     ).order_by(ExamPaper.updated_at.desc()))).scalars().all()
     ids=[p.id for p in papers]
     counts={}
