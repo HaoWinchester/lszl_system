@@ -1329,7 +1329,7 @@ async def set_published(
             expected_revision=expected_revision,
             access_level="free",
             enabled_modes=["practice_mode"],
-            allowed_roles=["student", "viewer"],
+            allowed_roles=["admin", "teacher", "student", "viewer"],
             metadata={},
         )
     else:
