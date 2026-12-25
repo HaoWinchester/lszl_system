@@ -92,14 +92,14 @@ def test_list_and_get_paper_cover_all_owners():
         sid_b, jid_b = _session_and_job(c, b)
 
         async def run():
+            # 全量回归时同库已有其他用例残留的试卷，断言只看本用例的目标卷，不依赖全库计数。
             listed = _payload(await tools.call_tool(a, sid_a, jid_a, 'list_papers', {}))
-            assert listed['result'].startswith('共 1 张试卷')
-            mine = listed['papers'][0]
-            assert mine['id'] == 'pap-list-a' and mine['released'] is False and mine['revision'] == 1
+            mine = next(p for p in listed['papers'] if p['id'] == 'pap-list-a')
+            assert mine['released'] is False and mine['revision'] == 1
             assert mine['questionCount'] == 2
 
             other = _payload(await tools.call_tool(b, sid_b, jid_b, 'list_papers', {}))
-            assert [p['id'] for p in other['papers']] == ['pap-list-a']
+            assert 'pap-list-a' in [p['id'] for p in other['papers']]
 
             detail = _payload(await tools.call_tool(a, sid_a, jid_a, 'get_paper', {'paperId': 'pap-list-a'}))
             assert detail['released'] is False and detail['revision'] == 1
