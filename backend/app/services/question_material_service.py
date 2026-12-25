@@ -26,7 +26,7 @@ def asset_payload(row):
 
 async def owned_material(db, user, material_id, *, lock=False):
     stmt = select(QuestionMaterial).where(QuestionMaterial.id == material_id)
-    if user.role != 'admin':
+    if user.role not in ('teacher','admin'):
         stmt = stmt.where(QuestionMaterial.owner_id == user.username)
     if lock:
         stmt = stmt.with_for_update()
@@ -55,7 +55,7 @@ async def canonical_images(db, user, images):
         if not isinstance(image, dict) or not isinstance(image.get('id'), str):
             fail('ASSET_INVALID', '图片必须引用已上传资源')
         row = await db.get(QuestionAsset, image['id'])
-        if row is None or (user.role != 'admin' and row.owner_id != user.username):
+        if row is None or (user.role not in ('teacher','admin') and row.owner_id != user.username):
             fail('ASSET_NOT_FOUND', '图片不存在或无权使用', 404)
         result.append(asset_payload(row))
     return result
@@ -127,7 +127,7 @@ async def authorized_asset(db, user, asset_id, *, graph_context=None):
         return row
     if user is None:
         pass  # 游客：仅当免费发布卷引用该资产时放行（下方循环判定）
-    elif user.role == 'admin' or (user.role == 'teacher' and row.owner_id == user.username):
+    elif user is not None and user.role in ('teacher', 'admin'):
         return row
     # Only releases actually referencing this asset grant learner access.
     query = select(PaperRelease).join(PaperReleaseQuestion, PaperRelease.id == PaperReleaseQuestion.release_id).where(

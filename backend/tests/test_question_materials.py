@@ -34,8 +34,9 @@ def test_material_revision_assets_access_and_immutable_release():
                 assert rows[4].snapshot['material']['revision'] == 1
         asyncio.run(frozen())
         login(client, ids['other'])
-        assert client.get('/api/v1/question-materials/'+material['id']).status_code == 404
-        assert client.get(asset['url']).status_code == 404
+        # teacher 可访问任何材料与图片资源（与"可处理任何试卷"的资源规则一致）。
+        assert client.get('/api/v1/question-materials/'+material['id']).status_code == 200
+        assert client.get(asset['url']).status_code == 200
         login(client, ids['student'])
         assert client.get(asset['url']).status_code == 200
         assert client.get(asset['url']+'/content').json()['dataBase64'] == png()['dataBase64']

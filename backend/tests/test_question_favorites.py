@@ -361,9 +361,9 @@ def test_learner_favorite_detail_uses_accessible_release_media(mixed_data_cleanu
         other_teacher = client.get(detail_path, params=params)
         assert other_teacher.status_code == 200, other_teacher.text
         assert other_teacher.json()['material']['text'] == '未发布正文'
-        assert other_teacher.json()['material']['images'] == []
-        assert asset_v2['id'] not in other_teacher.text
-        assert client.get(asset_v2['url']).status_code == 404
+        # teacher 可见任何材料图片并可读取资源（资源规则与试卷工具一致对齐）。
+        assert other_teacher.json()['material']['images'] == [asset_v2]
+        assert client.get(asset_v2['url']).status_code == 200
         login(client, ids['student'])
         response = client.get(detail_path, params=params)
         assert response.status_code == 200, response.text
