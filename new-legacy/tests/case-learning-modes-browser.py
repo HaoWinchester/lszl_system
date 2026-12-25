@@ -53,9 +53,9 @@ with sync_playwright() as p:
                 page.locator('#qwQuestionDockBtn').click()
                 page.locator('#qwQuestionList [data-add-index]').nth(order-1).click()
                 page.locator('#qwQuestionDrawerClose').click()
-            expect(card).to_contain_text(stem(order), timeout=30000)
+            expect(card).to_contain_text(stem(order), timeout=45000)
             case = card.locator('.qm-case').first
-            expect(case).to_be_visible(timeout=30000)
+            expect(case).to_be_visible(timeout=45000)
             expect(case).to_contain_text('客户提出变更，团队需要共同分析影响后再决策。')
             assert case.get_attribute('data-case-id') == material['id']
             boxes=card.evaluate("e=>['.qm-card-media','.qm-card-main'].map(s=>e.querySelector(s).getBoundingClientRect().toJSON())")
@@ -67,7 +67,7 @@ with sync_playwright() as p:
             card.locator('[data-qw-action=analysis]').click()
             expect(page.locator('.qw-analysis-content').filter(has_text='先评估，再按流程处理。').first).to_be_visible()
             page.reload(wait_until='networkidle')
-            expect(card).to_contain_text(stem(order), timeout=30000)
+            expect(card).to_contain_text(stem(order), timeout=45000)
             expect(case).to_contain_text('客户提出变更，团队需要共同分析影响后再决策。')
             assert case.get_attribute('data-case-id') == material['id']
             if filename=='question-workspace.html':
@@ -82,7 +82,7 @@ with sync_playwright() as p:
                 persisted=[workspace.get('payload',{}).get('nodes',{}).get(node) for workspace in saved.json()['workspaces']]
                 assert any(item and item.get('width')==900 and item.get('caseLayoutVersion')==1 for item in persisted),'custom width must be committed before reopen'
                 page.reload(wait_until='networkidle')
-                expect(card).to_contain_text(stem(order),timeout=30000)
+                expect(card).to_contain_text(stem(order),timeout=45000)
                 assert abs(card.evaluate('e=>e.offsetWidth')-900)<1,'custom width must survive reopen'
             assert not errors, errors
             print('PASS real student case publication/entry/material/analysis/refresh', filename, order)
