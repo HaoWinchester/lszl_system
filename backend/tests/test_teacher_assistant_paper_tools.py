@@ -82,7 +82,8 @@ def test_catalog_and_prompt_cover_paper_tools():
     assert '下架' in CONVERSATION_SYSTEM
 
 
-def test_list_and_get_paper_scoped_to_owner():
+def test_list_and_get_paper_cover_all_owners():
+    """试卷工具不限 owner：任一老师可列出/读取/编辑系统中全部试卷。"""
     from app.services import teacher_assistant_tools as tools
     a, b, _ = users()
     with TestClient(app) as c:
@@ -98,15 +99,24 @@ def test_list_and_get_paper_scoped_to_owner():
             assert mine['questionCount'] == 2
 
             other = _payload(await tools.call_tool(b, sid_b, jid_b, 'list_papers', {}))
-            assert other['papers'] == []
+            assert [p['id'] for p in other['papers']] == ['pap-list-a']
 
             detail = _payload(await tools.call_tool(a, sid_a, jid_a, 'get_paper', {'paperId': 'pap-list-a'}))
             assert detail['released'] is False and detail['revision'] == 1
             assert [q['questionId'] for q in detail['questions']] == qids
             assert detail['questions'][0]['bankId'] and detail['questions'][0]['order'] == 1
 
-            denied = _payload(await tools.call_tool(b, sid_b, jid_b, 'get_paper', {'paperId': 'pap-list-a'}))
-            assert denied['ok'] is False and denied['error'] == 'NOT_FOUND'
+            cross = _payload(await tools.call_tool(b, sid_b, jid_b, 'get_paper', {'paperId': 'pap-list-a'}))
+            assert cross['released'] is False and cross['revision'] == 1
+
+            edited = _payload(await tools.call_tool(b, sid_b, jid_b, 'update_paper_content', {
+                'paperId': 'pap-list-a', 'expectedRevision': 1,
+                'questions': [{'bankId': 'pap-list-a-bank', 'questionId': q, 'order': order}
+                              for order, q in enumerate(reversed(qids), 1)]}))
+            assert edited['ok'] is True and edited['revision'] == 2
+
+            missing = _payload(await tools.call_tool(b, sid_b, jid_b, 'get_paper', {'paperId': '不存在'}))
+            assert missing['ok'] is False and missing['error'] == 'NOT_FOUND'
         asyncio.run(run())
 
 
